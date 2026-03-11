@@ -1,6 +1,6 @@
 import React from "react";
 import type { Route } from "./+types/aset";
-import { Package, MapPin, User, Tag, Download, Plus } from "lucide-react";
+import { Package, MapPin, User, Tag, Download, Plus, BarChart2 } from "lucide-react";
 import { AppLayout } from "~/components/app-layout";
 import { mockAssets, ASSET_STATUS_LABELS, type AssetStatus, type AssetCondition } from "~/data/assets";
 import { mockBudgets } from "~/data/budgets";
@@ -15,7 +15,7 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
-type Tab = "assets" | "budgets";
+type Tab = "assets" | "budgets" | "per-majelis";
 
 const CONDITION_COLORS: Record<AssetCondition, string> = {
   baik: styles.conditionGood,
@@ -44,11 +44,17 @@ export default function Aset() {
 
   const isAdmin = !user || canSeeAllMajelis(user.role);
 
+  const [majelisFilter, setMajelisFilter] = React.useState("");
+
   const baseAssets = isAdmin ? mockAssets : mockAssets.filter((a) => a.majelis === user?.majelis);
+
+  // All unique majelis names (for admin filter dropdown)
+  const allMajelisList = [...new Set(mockAssets.map((a) => a.majelis))].sort();
 
   const categories = [...new Set(baseAssets.map((a) => a.category))].sort();
 
   const visibleAssets = baseAssets.filter((a) => {
+    const matchMajelis = !majelisFilter || a.majelis === majelisFilter;
     const matchSearch =
       !searchQuery ||
       a.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
@@ -56,7 +62,17 @@ export default function Aset() {
       a.assignedTo.toLowerCase().includes(searchQuery.toLowerCase());
     const matchCategory = !categoryFilter || a.category === categoryFilter;
     const matchStatus = !statusFilter || a.status === statusFilter;
-    return matchSearch && matchCategory && matchStatus;
+    return matchSearch && matchCategory && matchStatus && matchMajelis;
+  });
+
+  // Per-majelis summary (admin only)
+  const majelisSummary = allMajelisList.map((name) => {
+    const assets = mockAssets.filter((a) => a.majelis === name);
+    const totalValue = assets.reduce((sum, a) => sum + a.totalValue, 0);
+    const aktif = assets.filter((a) => a.status === "aktif").length;
+    const perbaikan = assets.filter((a) => a.status === "dalam_perbaikan").length;
+    const dihapus = assets.filter((a) => a.status === "dihapuskan").length;
+    return { name, count: assets.length, totalValue, aktif, perbaikan, dihapus };
   });
 
   const visibleBudgets = isAdmin ? mockBudgets : mockBudgets.filter((b) => b.majelis === user?.majelis);
@@ -131,6 +147,15 @@ export default function Aset() {
           >
             Asset Register
           </button>
+          {isAdmin && (
+            <button
+              className={`${styles.tab} ${activeTab === "per-majelis" ? styles.active : ""}`}
+              onClick={() => setActiveTab("per-majelis")}
+            >
+              <BarChart2 style={{ width: "14px", height: "14px", display: "inline", marginRight: "6px", verticalAlign: "middle" }} />
+              Rekap per Majelis
+            </button>
+          )}
           <button
             className={`${styles.tab} ${activeTab === "budgets" ? styles.active : ""}`}
             onClick={() => setActiveTab("budgets")}
@@ -170,6 +195,18 @@ export default function Aset() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
+              {isAdmin && (
+                <select
+                  className={styles.filterSelect}
+                  value={majelisFilter}
+                  onChange={(e) => setMajelisFilter(e.target.value)}
+                >
+                  <option value="">Semua Majelis</option>
+                  {allMajelisList.map((m) => (
+                    <option key={m} value={m}>{m}</option>
+                  ))}
+                </select>
+              )}
               <select
                 className={styles.filterSelect}
                 value={categoryFilter}
@@ -271,6 +308,65 @@ export default function Aset() {
                   <div className={styles.emptySubtitle}>Coba ubah filter pencarian</div>
                 </div>
               )}
+            </div>
+          </>
+        )}
+
+        {activeTab === "per-majelis" && isAdmin && (
+          <>
+            <div className={styles.section}>
+              <div className={styles.sectionHeader}>
+                <h2 className={styles.sectionTitle}>Rekap Aset per Majelis</h2>
+                <span className={styles.resultCount}>{majelisSummary.length} majelis</span>
+              </div>
+              <div className={styles.majelisGrid}>
+                {majelisSummary.map((m) => (
+                  <div
+                    key={m.name}
+                    className={`${styles.majelisCard} ${majelisFilter === m.name ? styles.majelisCardActive : ""}`}
+                    onClick={() => {
+                      setMajelisFilter(majelisFilter === m.name ? "" : m.name);
+                      setActiveTab("assets");
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        setMajelisFilter(majelisFilter === m.name ? "" : m.name);
+                        setActiveTab("assets");
+                      }
+                    }}
+                  >
+                    <div className={styles.majelisCardName}>{m.name}</div>
+                    <div className={styles.majelisCardStats}>
+                      <div className={styles.majelisStatItem}>
+                        <span className={styles.majelisStatValue}>{m.count}</span>
+                        <span className={styles.majelisStatLabel}>Total Item</span>
+                      </div>
+                      <div className={styles.majelisStatItem}>
+                        <span className={styles.majelisStatValue}>{m.aktif}</span>
+                        <span className={styles.majelisStatLabel}>Aktif</span>
+                      </div>
+                      {m.perbaikan > 0 && (
+                        <div className={styles.majelisStatItem}>
+                          <span className={`${styles.majelisStatValue} ${styles.warningText}`}>{m.perbaikan}</span>
+                          <span className={styles.majelisStatLabel}>Perbaikan</span>
+                        </div>
+                      )}
+                      {m.dihapus > 0 && (
+                        <div className={styles.majelisStatItem}>
+                          <span className={`${styles.majelisStatValue} ${styles.mutedText}`}>{m.dihapus}</span>
+                          <span className={styles.majelisStatLabel}>Dihapus</span>
+                        </div>
+                      )}
+                    </div>
+                    <div className={styles.majelisCardValue}>
+                      {formatCurrency(m.totalValue)}
+                    </div>
+                    <div className={styles.majelisCardAction}>Lihat Aset →</div>
+                  </div>
+                ))}
+              </div>
             </div>
           </>
         )}
