@@ -1,6 +1,6 @@
 import React from "react";
 import type { Route } from "./+types/aset";
-import { Package, TrendingUp } from "lucide-react";
+import { Package } from "lucide-react";
 import { AppLayout } from "~/components/app-layout";
 import { mockAssets } from "~/data/assets";
 import { mockBudgets } from "~/data/budgets";

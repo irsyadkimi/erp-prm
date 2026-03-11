@@ -5,15 +5,39 @@
 
 .sidebar {
   display: block;
+  width: var(--sidebar-width);
+  min-width: var(--sidebar-width);
+  transition: width 200ms var(--ease), min-width 200ms var(--ease);
+}
+
+.sidebar[data-state="collapsed"][data-collapsible="offcanvas"] {
+  width: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.sidebar[data-state="collapsed"][data-collapsible="icon"] {
+  width: var(--sidebar-width-icon);
+  min-width: var(--sidebar-width-icon);
 }
 
 .fixedWrapper {
   position: fixed;
   inset-block: 0;
-  z-index: 1;
+  z-index: 10;
   height: 100svh;
   width: var(--sidebar-width);
-  transition: all 200ms var(--ease);
+  transition: width 200ms var(--ease), transform 200ms var(--ease);
+  overflow: hidden;
+}
+
+[data-state="collapsed"][data-collapsible="offcanvas"] .fixedWrapper {
+  width: 0;
+  transform: translateX(-100%);
+}
+
+[data-state="collapsed"][data-collapsible="icon"] .fixedWrapper {
+  width: var(--sidebar-width-icon);
 }
 
 .sidebarContent {
@@ -27,7 +51,7 @@
 
 .contentFloating {
   border-radius: var(--radius-3);
-  border: var(--border-size-1) solid red;
+  border: var(--border-size-1) solid var(--color-neutral-6);
   box-shadow: var(--shadow-3);
 }
 
@@ -91,7 +115,7 @@
   inset-block: 0;
   left: 50%;
   width: 2px;
-  background: red;
+  background: var(--color-neutral-6);
 }
 
 [data-side="left"] .rail {
@@ -119,7 +143,7 @@
 }
 
 [data-collapsible="offcanvas"] .rail:hover {
-  background: red;
+  background: var(--color-neutral-4);
 }
 
 [data-side="left"][data-collapsible="offcanvas"] .rail {
@@ -132,12 +156,12 @@
 
 .groupLabel {
   display: flex;
-  height: 64px;
+  height: 32px;
   align-items: center;
   padding-inline: var(--space-4);
   font-size: var(--font-size-0);
   font-weight: 500;
-  color: red;
+  color: var(--color-neutral-10);
   transition:
     margin 200ms var(--ease),
     opacity 200ms var(--ease);
@@ -158,7 +182,7 @@
   align-items: center;
   justify-content: center;
   border-radius: var(--radius-1);
-  color: red;
+  color: var(--color-neutral-11);
   outline: none;
   transition: transform 150ms var(--ease);
 }
@@ -177,12 +201,12 @@
 }
 
 .groupAction:hover {
-  background: red;
-  color: red;
+  background: var(--color-neutral-4);
+  color: var(--color-neutral-12);
 }
 
 .groupAction:focus-visible {
-  box-shadow: 0 0 0 2px red;
+  box-shadow: 0 0 0 2px var(--color-accent-8);
 }
 
 [data-collapsible="icon"] .groupAction {
@@ -209,52 +233,59 @@
   gap: var(--space-4);
   padding: var(--space-4);
   font-size: var(--font-size-2);
-  color: red;
+  color: var(--color-neutral-11);
   border-radius: var(--radius-2);
   transition: background 150ms var(--ease);
-  height: 64px;
+  height: 40px;
   overflow: hidden;
   text-align: left;
   outline: none;
 }
 
 .menuButton:hover {
-  background: red;
+  background: var(--color-neutral-4);
+  color: var(--color-neutral-12);
 }
 
 .menuButton:focus-visible {
-  box-shadow: 0 0 0 2px red;
+  box-shadow: 0 0 0 2px var(--color-accent-8);
 }
 
 .menuButtonActive {
-  background: red;
+  background: var(--color-accent-3);
+  color: var(--color-accent-11);
   font-weight: 500;
 }
 
 .menuButtonOutline {
-  background: red;
-  box-shadow: 0 0 0 1px red;
+  background: var(--color-neutral-2);
+  box-shadow: 0 0 0 1px var(--color-neutral-6);
 }
 
 .menuButtonOutline:hover {
-  background: red;
-  box-shadow: 0 0 0 1px red;
+  background: var(--color-neutral-3);
+  box-shadow: 0 0 0 1px var(--color-neutral-7);
 }
 
 .menuButtonSm {
-  height: 56px;
+  height: 32px;
   font-size: var(--font-size-0);
 }
 
 .menuButtonLg {
-  height: 96px;
+  height: 48px;
   font-size: var(--font-size-2);
 }
 
 [data-collapsible="icon"] .menuButton {
-  width: 64px;
-  height: 64px;
-  padding: var(--space-4);
+  width: 40px;
+  height: 40px;
+  padding: var(--space-2);
+  justify-content: center;
+}
+
+[data-collapsible="icon"] .menuButton span {
+  display: none;
 }
 
 [data-collapsible="icon"] .menuButtonLg {
@@ -270,7 +301,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-2);
-  color: red;
+  color: var(--color-neutral-11);
   border-radius: var(--radius-1);
 }
 
@@ -287,8 +318,8 @@
 }
 
 .menuAction:hover {
-  background: red;
-  color: red;
+  background: var(--color-neutral-4);
+  color: var(--color-neutral-12);
 }
 
 [data-show-on-hover="true"] {
@@ -329,7 +360,7 @@
   padding-inline: var(--space-2);
   font-size: var(--font-size-0);
   font-weight: 500;
-  color: red;
+  color: var(--color-neutral-11);
   user-select: none;
   pointer-events: none;
 }
@@ -348,7 +379,7 @@
 
 .menuButton:hover + .menuBadge,
 [data-active="true"] + .menuBadge {
-  color: red;
+  color: var(--color-accent-11);
 }
 
 [data-collapsible="icon"] .menuBadge {
@@ -383,7 +414,7 @@
   margin-left: 28px;
   padding-left: 20px;
   padding-block: var(--space-1);
-  border-left: 1px solid red;
+  border-left: 1px solid var(--color-neutral-6);
   min-width: 0;
   transform: translateX(1px);
 }
@@ -402,10 +433,10 @@
   gap: var(--space-4);
   padding: var(--space-2) var(--space-4);
   font-size: var(--font-size-2);
-  color: red;
+  color: var(--color-neutral-11);
   border-radius: var(--radius-2);
   transition: background 150ms var(--ease);
-  height: 56px;
+  height: 36px;
   min-width: 0;
   transform: translateX(-1px);
   overflow: hidden;
@@ -413,17 +444,17 @@
 }
 
 .menuSubButton:hover {
-  background: red;
-  color: red;
+  background: var(--color-neutral-4);
+  color: var(--color-neutral-12);
 }
 
 .menuSubButton:focus-visible {
-  box-shadow: 0 0 0 2px red;
+  box-shadow: 0 0 0 2px var(--color-accent-8);
 }
 
 .menuSubButtonActive {
-  background: red;
-  color: red;
+  background: var(--color-accent-3);
+  color: var(--color-accent-11);
   font-weight: 500;
 }
 
@@ -446,14 +477,14 @@
 }
 
 .input {
-  height: 64px;
+  height: 36px;
   width: 100%;
-  background: red;
+  background: var(--color-neutral-3);
   box-shadow: none;
 }
 
 .input:focus-visible {
-  box-shadow: 0 0 0 2px red;
+  box-shadow: 0 0 0 2px var(--color-accent-8);
 }
 
 .inset {
@@ -481,9 +512,9 @@
 
 .mobileContent {
   width: var(--sidebar-width);
-  background: red;
+  background: var(--color-neutral-2);
   padding: 0;
-  color: red;
+  color: var(--color-neutral-11);
 }
 
 .mobileContent > button {

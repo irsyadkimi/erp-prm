@@ -1,6 +1,6 @@
 import type { Route } from "./+types/home";
 import { Link } from "react-router";
-import { FileText, TrendingUp, CheckCircle, Clock, DollarSign } from "lucide-react";
+import { FileText, CheckCircle, Clock, DollarSign } from "lucide-react";
 import { AppLayout } from "~/components/app-layout";
 import { StatusBadge } from "~/components/status-badge";
 import { mockProposals } from "~/data/proposals";
