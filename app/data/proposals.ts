@@ -1,12 +1,13 @@
 export type ProposalStatus =
   | "draft"
+  | "submitted"
   | "pending_ketua"
   | "pending_prm"
-  | "pending_sekretaris"
-  | "approved"
-  | "cair"
-  | "lpj_submitted"
-  | "completed"
+  | "ready_for_disbursement"
+  | "funded"
+  | "purchased"
+  | "accounted"
+  | "closed"
   | "rejected"
   | "revision";
 
@@ -31,6 +32,7 @@ export type Proposal = {
   id: string;
   title: string;
   majelis: string;
+  picId: string;
   category: string;
   description: string;
   items: ProposalItem[];
@@ -45,11 +47,26 @@ export type Proposal = {
   updatedAt: string;
 };
 
+export const STATUS_LABELS: Record<ProposalStatus, string> = {
+  draft: "Draft",
+  submitted: "Diajukan",
+  pending_ketua: "Menunggu Ketua",
+  pending_prm: "Menunggu PRM",
+  ready_for_disbursement: "Siap Dicairkan",
+  funded: "Dana Dicairkan",
+  purchased: "Sudah Dibeli",
+  accounted: "Sudah Dipertanggungjawabkan",
+  closed: "Selesai",
+  rejected: "Ditolak",
+  revision: "Perlu Revisi",
+};
+
 export const mockProposals: Proposal[] = [
   {
     id: "P001",
     title: "Pengadaan Peralatan Kantor Majelis Pendidikan",
     majelis: "Majelis Pendidikan Dasar dan Menengah",
+    picId: "U001",
     category: "Peralatan Kantor",
     description: "Pengadaan komputer, printer, dan alat tulis untuk mendukung kegiatan administrasi majelis pendidikan",
     items: [
@@ -70,6 +87,7 @@ export const mockProposals: Proposal[] = [
     id: "P002",
     title: "Pengadaan Perlengkapan Dakwah",
     majelis: "Majelis Tabligh",
+    picId: "U002",
     category: "Perlengkapan Dakwah",
     description: "Pembelian sound system dan proyektor untuk kegiatan tabligh dan ceramah",
     items: [
@@ -78,7 +96,7 @@ export const mockProposals: Proposal[] = [
       { id: "I006", name: "Layar Proyektor 100 inch", quantity: 1, unitPrice: 1500000, total: 1500000 },
     ],
     totalAmount: 19000000,
-    status: "cair",
+    status: "funded",
     submittedBy: "Siti Nurhaliza",
     submittedDate: "2024-01-10",
     approvalLogs: [
@@ -115,6 +133,7 @@ export const mockProposals: Proposal[] = [
     id: "P003",
     title: "Renovasi Ruang Kesehatan",
     majelis: "Majelis Kesehatan",
+    picId: "U003",
     category: "Renovasi",
     description: "Perbaikan dan pengecatan ruang pelayanan kesehatan",
     items: [
@@ -123,7 +142,7 @@ export const mockProposals: Proposal[] = [
       { id: "I009", name: "Material Perbaikan", quantity: 1, unitPrice: 2500000, total: 2500000 },
     ],
     totalAmount: 11000000,
-    status: "completed",
+    status: "closed",
     submittedBy: "dr. Aminah Sari",
     submittedDate: "2024-01-05",
     approvalLogs: [
@@ -153,6 +172,7 @@ export const mockProposals: Proposal[] = [
     id: "P004",
     title: "Pengadaan Buku Perpustakaan",
     majelis: "Majelis Pendidikan Dasar dan Menengah",
+    picId: "U001",
     category: "Buku dan Literatur",
     description: "Pembelian buku-buku referensi untuk perpustakaan sekolah",
     items: [
@@ -161,7 +181,7 @@ export const mockProposals: Proposal[] = [
       { id: "I012", name: "Buku Referensi Islam", quantity: 30, unitPrice: 120000, total: 3600000 },
     ],
     totalAmount: 10750000,
-    status: "approved",
+    status: "ready_for_disbursement",
     submittedBy: "Ustadz Yusuf Ibrahim",
     submittedDate: "2024-01-18",
     approvalLogs: [
@@ -173,15 +193,24 @@ export const mockProposals: Proposal[] = [
         comment: "Sangat mendukung literasi siswa",
         timestamp: "2024-01-19T13:00:00Z",
       },
+      {
+        id: "A006b",
+        approver: "H. Abdul Malik",
+        role: "Ketua PRM",
+        action: "approved",
+        comment: "Disetujui",
+        timestamp: "2024-01-20T09:00:00Z",
+      },
     ],
     attachments: ["daftar_buku.pdf"],
     createdAt: "2024-01-18T07:30:00Z",
-    updatedAt: "2024-01-19T13:00:00Z",
+    updatedAt: "2024-01-20T09:00:00Z",
   },
   {
     id: "P005",
     title: "Pengadaan Kursi Rapat",
     majelis: "Majelis Ekonomi",
+    picId: "U004",
     category: "Furniture",
     description: "Pembelian kursi untuk ruang rapat majelis ekonomi",
     items: [
@@ -210,6 +239,7 @@ export const mockProposals: Proposal[] = [
     id: "P006",
     title: "Pengadaan Alat Olahraga",
     majelis: "Majelis Pemuda",
+    picId: "U005",
     category: "Peralatan Olahraga",
     description: "Pembelian peralatan olahraga untuk kegiatan kepemudaan",
     items: [
@@ -218,7 +248,7 @@ export const mockProposals: Proposal[] = [
       { id: "I017", name: "Matras Silat", quantity: 15, unitPrice: 350000, total: 5250000 },
     ],
     totalAmount: 11250000,
-    status: "lpj_submitted",
+    status: "purchased",
     submittedBy: "Muhammad Rizki",
     submittedDate: "2024-01-08",
     approvalLogs: [

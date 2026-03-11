@@ -55,6 +55,38 @@
   background: var(--color-accent-10);
 }
 
+/* ── Warning Banner ── */
+.warningBanner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--amber-3);
+  border: 1px solid var(--amber-6);
+  border-radius: var(--radius-3);
+  padding: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-5);
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-12);
+  flex-wrap: wrap;
+}
+
+.warningIcon {
+  color: var(--amber-9);
+  flex-shrink: 0;
+}
+
+.warningLink {
+  margin-left: auto;
+  color: var(--color-accent-11);
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.warningLink:hover {
+  color: var(--color-accent-9);
+}
+
 /* ── Header ── */
 .header {
   margin-bottom: var(--space-6);
@@ -187,6 +219,33 @@
   border-radius: var(--radius-3);
   padding: var(--space-3);
   transition: all 150ms var(--ease);
+}
+
+.budgetItemLow {
+  border-color: var(--amber-6);
+  background: var(--amber-2);
+}
+
+.budgetItemLow:hover {
+  border-color: var(--amber-8);
+}
+
+.budgetLowBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--amber-11);
+  background: var(--amber-3);
+  border: 1px solid var(--amber-6);
+  border-radius: var(--radius-round);
+  padding: 1px var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.budgetBarLow {
+  background: var(--amber-9);
 }
 
 .budgetItem:hover {

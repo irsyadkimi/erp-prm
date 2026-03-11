@@ -6,5 +6,8 @@ export default [
   route("pengajuan", "routes/pengajuan.tsx"),
   route("pengajuan/baru", "routes/pengajuan.baru.tsx"),
   route("pengajuan/:id", "routes/pengajuan.$id.tsx"),
+  route("approval", "routes/approval.tsx"),
+  route("disbursement", "routes/disbursement.tsx"),
+  route("budget", "routes/budget.tsx"),
   route("aset", "routes/aset.tsx"),
 ] satisfies RouteConfig;

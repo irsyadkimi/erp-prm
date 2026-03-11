@@ -1,11 +1,28 @@
 import type { Route } from "./+types/home";
-import { Link, useNavigate } from "react-router";
-import { FileText, CheckCircle, Clock, DollarSign, ChevronRight, LogIn } from "lucide-react";
+import { Link } from "react-router";
+import {
+  FileText,
+  CheckCircle,
+  Clock,
+  Wallet,
+  ChevronRight,
+  LogIn,
+  AlertTriangle,
+} from "lucide-react";
 import { AppLayout } from "~/components/app-layout";
 import { StatusBadge } from "~/components/status-badge";
 import { useAuth } from "~/hooks/use-auth";
-import { useDashboard } from "~/hooks/use-dashboard";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
+import { useDashboard, pendingLinkFor, pendingLabelFor } from "~/hooks/use-dashboard";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from "recharts";
 import styles from "./home.module.css";
 
 export function meta({}: Route.MetaArgs) {
@@ -16,7 +33,11 @@ export function meta({}: Route.MetaArgs) {
 }
 
 const formatCurrency = (amount: number) =>
-  new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(amount);
+  new Intl.NumberFormat("id-ID", {
+    style: "currency",
+    currency: "IDR",
+    minimumFractionDigits: 0,
+  }).format(amount);
 
 const formatYAxis = (value: number) => {
   if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}M`;
@@ -25,19 +46,8 @@ const formatYAxis = (value: number) => {
   return `${value}`;
 };
 
-/** Pending filter string for link to /pengajuan */
-function pendingFilterFor(role: string) {
-  switch (role) {
-    case "ketua_majelis": return "pending_ketua";
-    case "prm": return "pending_prm";
-    case "sekretaris": return "pending_sekretaris";
-    default: return "pending";
-  }
-}
-
 export default function Home() {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const db = useDashboard(user);
 
   if (!user) {
@@ -60,6 +70,8 @@ export default function Home() {
   }
 
   const scopeLabel = user.majelis ? ` — ${user.majelis}` : " — Semua Majelis";
+  const isMultiMajelis = db.remainingByMajelis.length > 1;
+  const lowBudgetMajelis = db.remainingByMajelis.filter((b) => b.isLow);
 
   return (
     <AppLayout>
@@ -68,16 +80,33 @@ export default function Home() {
           <div>
             <h1 className={styles.title}>Dashboard</h1>
             <p className={styles.subtitle}>
-              {user.roleLabel}{scopeLabel}
+              {user.roleLabel}
+              {scopeLabel}
             </p>
           </div>
         </div>
+
+        {/* ── Budget Warning Banner ── */}
+        {lowBudgetMajelis.length > 0 && (
+          <div className={styles.warningBanner}>
+            <AlertTriangle size={16} className={styles.warningIcon} />
+            <span>
+              Anggaran hampir habis:{" "}
+              {lowBudgetMajelis.map((b) => b.majelis.replace("Majelis ", "")).join(", ")} (sisa &lt; 20%)
+            </span>
+            <Link to="/budget" className={styles.warningLink}>
+              Lihat Budget →
+            </Link>
+          </div>
+        )}
 
         {/* ── Stat Cards ── */}
         <div className={styles.statsGrid}>
           <Link to="/pengajuan" className={`${styles.statCard} ${styles.statLink}`}>
             <div className={styles.statHeader}>
-              <span className={styles.statLabel}>Total Pengajuan</span>
+              <span className={styles.statLabel}>
+                {user.role === "pic_majelis" ? "Pengajuan Saya" : "Total Pengajuan"}
+              </span>
               <FileText className={styles.statIcon} />
             </div>
             <div className={styles.statValue}>{db.totalProposals}</div>
@@ -87,23 +116,37 @@ export default function Home() {
             </div>
           </Link>
 
-          <Link
-            to={`/pengajuan?status=${pendingFilterFor(user.role)}`}
-            className={`${styles.statCard} ${styles.warning} ${styles.statLink}`}
-          >
-            <div className={styles.statHeader}>
-              <span className={styles.statLabel}>Menunggu Persetujuan</span>
-              <Clock className={styles.statIcon} />
+          {/* Only show pending card for roles with an action queue */}
+          {db.hasPendingQueue ? (
+            <Link
+              to={pendingLinkFor(user.role)}
+              className={`${styles.statCard} ${styles.warning} ${styles.statLink}`}
+            >
+              <div className={styles.statHeader}>
+                <span className={styles.statLabel}>{pendingLabelFor(user.role)}</span>
+                <Clock className={styles.statIcon} />
+              </div>
+              <div className={styles.statValue}>{db.pendingApprovals}</div>
+              <div className={styles.statFooter}>
+                <span className={styles.statDescription}>Perlu tindak lanjut</span>
+                <ChevronRight size={14} />
+              </div>
+            </Link>
+          ) : (
+            <div className={`${styles.statCard} ${styles.warning}`}>
+              <div className={styles.statHeader}>
+                <span className={styles.statLabel}>Dalam Proses</span>
+                <Clock className={styles.statIcon} />
+              </div>
+              <div className={styles.statValue}>{db.pendingApprovals}</div>
+              <div className={styles.statFooter}>
+                <span className={styles.statDescription}>Pengajuan aktif</span>
+              </div>
             </div>
-            <div className={styles.statValue}>{db.pendingApprovals}</div>
-            <div className={styles.statFooter}>
-              <span className={styles.statDescription}>Perlu tindak lanjut</span>
-              <ChevronRight size={14} />
-            </div>
-          </Link>
+          )}
 
           <Link
-            to="/pengajuan?status=completed"
+            to="/pengajuan?status=closed"
             className={`${styles.statCard} ${styles.success} ${styles.statLink}`}
           >
             <div className={styles.statHeader}>
@@ -117,10 +160,10 @@ export default function Home() {
             </div>
           </Link>
 
-          <Link to="/aset" className={`${styles.statCard} ${styles.statLink}`}>
+          <Link to="/budget" className={`${styles.statCard} ${styles.statLink}`}>
             <div className={styles.statHeader}>
               <span className={styles.statLabel}>Sisa Anggaran</span>
-              <DollarSign className={styles.statIcon} />
+              <Wallet className={styles.statIcon} />
             </div>
             <div className={styles.statValue}>{formatCurrency(db.remainingBudget)}</div>
             <div className={styles.statFooter}>
@@ -130,20 +173,35 @@ export default function Home() {
           </Link>
         </div>
 
-        {/* ── Sisa Anggaran per Majelis (only for multi-majelis roles) ── */}
-        {db.remainingByMajelis.length > 1 && (
+        {/* ── Sisa Anggaran per Majelis (multi-majelis roles) ── */}
+        {isMultiMajelis && (
           <div className={`${styles.section} ${styles.budgetBreakdown}`}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>Sisa Anggaran per Majelis</h2>
-              <Link to="/aset" className={styles.viewAllLink}>Lihat Detail →</Link>
+              <Link to="/budget" className={styles.viewAllLink}>
+                Lihat Detail →
+              </Link>
             </div>
             <div className={styles.budgetGrid}>
               {db.remainingByMajelis.map((b) => (
-                <Link to="/aset" key={b.majelis} className={styles.budgetItem}>
+                <Link
+                  to="/budget"
+                  key={b.majelis}
+                  className={`${styles.budgetItem} ${b.isLow ? styles.budgetItemLow : ""}`}
+                >
+                  {b.isLow && (
+                    <div className={styles.budgetLowBadge}>
+                      <AlertTriangle size={10} />
+                      Hampir habis
+                    </div>
+                  )}
                   <div className={styles.budgetItemName}>{b.majelis.replace("Majelis ", "")}</div>
                   <div className={styles.budgetItemValue}>{formatCurrency(b.remaining)}</div>
                   <div className={styles.budgetBar}>
-                    <div className={styles.budgetBarFill} style={{ width: `${b.pct}%` }} />
+                    <div
+                      className={`${styles.budgetBarFill} ${b.isLow ? styles.budgetBarLow : ""}`}
+                      style={{ width: `${b.pct}%` }}
+                    />
                   </div>
                   <div className={styles.budgetPct}>{b.pct}% tersisa</div>
                 </Link>
@@ -157,14 +215,20 @@ export default function Home() {
           <div className={styles.section}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>Aktivitas Terbaru</h2>
-              <Link to="/pengajuan" className={styles.viewAllLink}>Lihat Semua</Link>
+              <Link to="/pengajuan" className={styles.viewAllLink}>
+                Lihat Semua
+              </Link>
             </div>
             <div className={styles.activityList}>
               {db.recentActivities.length === 0 && (
                 <div className={styles.emptyState}>Belum ada aktivitas</div>
               )}
               {db.recentActivities.map((activity) => (
-                <Link to={`/pengajuan/${activity.id}`} key={activity.id} className={styles.activityItem}>
+                <Link
+                  to={`/pengajuan/${activity.id}`}
+                  key={activity.id}
+                  className={styles.activityItem}
+                >
                   <div className={styles.activityIcon}>
                     <FileText />
                   </div>
@@ -186,10 +250,14 @@ export default function Home() {
           <div className={styles.section}>
             <div className={styles.sectionHeader}>
               <h2 className={styles.sectionTitle}>
-                {user.role === "pic_majelis" ? "Pengajuan Saya" : "Tugas Persetujuan"}
+                {user.role === "pic_majelis"
+                  ? "Pengajuan Saya"
+                  : user.role === "sekretaris"
+                    ? "Siap Dicairkan"
+                    : "Tugas Persetujuan"}
               </h2>
               {db.pendingTasks.length > 0 && (
-                <Link to={`/pengajuan?status=${pendingFilterFor(user.role)}`} className={styles.viewAllLink}>
+                <Link to={pendingLinkFor(user.role)} className={styles.viewAllLink}>
                   Lihat Semua
                 </Link>
               )}
@@ -197,7 +265,11 @@ export default function Home() {
             {db.pendingTasks.length > 0 ? (
               <div className={styles.taskList}>
                 {db.pendingTasks.slice(0, 4).map((task) => (
-                  <Link to={`/pengajuan/${task.id}`} key={task.id} className={styles.taskItem}>
+                  <Link
+                    to={`/pengajuan/${task.id}`}
+                    key={task.id}
+                    className={styles.taskItem}
+                  >
                     <div className={styles.taskTitle}>{task.title}</div>
                     <div className={styles.taskAmount}>{formatCurrency(task.totalAmount)}</div>
                     <StatusBadge status={task.status} />
@@ -208,7 +280,9 @@ export default function Home() {
               <div className={styles.emptyState}>
                 {user.role === "pic_majelis"
                   ? "Belum ada pengajuan"
-                  : "Tidak ada tugas persetujuan"}
+                  : user.role === "admin"
+                    ? "Mode monitoring — tidak ada antrean aksi"
+                    : "Tidak ada tugas saat ini"}
               </div>
             )}
           </div>
@@ -218,6 +292,9 @@ export default function Home() {
         <div className={`${styles.section} ${styles.chartSection}`}>
           <div className={styles.sectionHeader}>
             <h2 className={styles.sectionTitle}>Penggunaan Anggaran per Majelis</h2>
+            <Link to="/budget" className={styles.viewAllLink}>
+              Lihat Budget →
+            </Link>
           </div>
           <div className={styles.chartContainer}>
             <div className={styles.chartInner}>
@@ -225,7 +302,11 @@ export default function Home() {
                 <BarChart data={db.chartData}>
                   <CartesianGrid strokeDasharray="3 3" stroke="var(--color-neutral-6)" />
                   <XAxis dataKey="name" stroke="var(--color-neutral-11)" />
-                  <YAxis stroke="var(--color-neutral-11)" tickFormatter={formatYAxis} width={60} />
+                  <YAxis
+                    stroke="var(--color-neutral-11)"
+                    tickFormatter={formatYAxis}
+                    width={60}
+                  />
                   <Tooltip
                     formatter={(value) => [formatCurrency(Number(value))]}
                     contentStyle={{

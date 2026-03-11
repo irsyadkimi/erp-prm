@@ -93,8 +93,8 @@ export default function PengajuanDetail() {
     toast({ title: "Berhasil", description: "Expense Report (LPJ) berhasil diunggah dan menunggu verifikasi" });
   };
 
-  const showApprovalBox = ["pending_ketua", "pending_prm", "pending_sekretaris"].includes(proposal.status);
-  const showExpenseReportUpload = proposal.status === "cair";
+  const showApprovalBox = ["pending_ketua", "pending_prm", "ready_for_disbursement"].includes(proposal.status);
+  const showExpenseReportUpload = proposal.status === "funded";
   const hasRejectedItems = rejectedItems.length > 0;
 
   return (

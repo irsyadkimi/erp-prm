@@ -19,70 +19,58 @@
   background: var(--color-neutral-3);
   color: var(--color-neutral-11);
 }
+.draft .dot { background: var(--color-neutral-9); }
 
-.draft .dot {
-  background: var(--color-neutral-9);
+.submitted {
+  background: var(--blue-3);
+  color: var(--blue-11);
 }
+.submitted .dot { background: var(--blue-9); }
 
 .pending {
   background: var(--amber-3);
   color: var(--amber-11);
 }
+.pending .dot { background: var(--amber-9); }
 
-.pending .dot {
-  background: var(--amber-9);
-}
-
-.approved {
-  background: var(--blue-3);
-  color: var(--blue-11);
-}
-
-.approved .dot {
-  background: var(--blue-9);
-}
-
-.cair {
-  background: var(--cyan-3);
-  color: var(--cyan-11);
-}
-
-.cair .dot {
-  background: var(--cyan-9);
-}
-
-.lpj {
+.ready {
   background: var(--violet-3);
   color: var(--violet-11);
 }
+.ready .dot { background: var(--violet-9); }
 
-.lpj .dot {
-  background: var(--violet-9);
+.funded {
+  background: var(--cyan-3);
+  color: var(--cyan-11);
 }
+.funded .dot { background: var(--cyan-9); }
+
+.purchased {
+  background: var(--teal-3);
+  color: var(--teal-11);
+}
+.purchased .dot { background: var(--teal-9); }
+
+.accounted {
+  background: var(--jade-3);
+  color: var(--jade-11);
+}
+.accounted .dot { background: var(--jade-9); }
 
 .completed {
   background: var(--color-success-3);
   color: var(--color-success-11);
 }
-
-.completed .dot {
-  background: var(--color-success-9);
-}
+.completed .dot { background: var(--color-success-9); }
 
 .rejected {
   background: var(--color-error-3);
   color: var(--color-error-11);
 }
-
-.rejected .dot {
-  background: var(--color-error-9);
-}
+.rejected .dot { background: var(--color-error-9); }
 
 .revision {
   background: var(--orange-3);
   color: var(--orange-11);
 }
-
-.revision .dot {
-  background: var(--orange-9);
-}
+.revision .dot { background: var(--orange-9); }

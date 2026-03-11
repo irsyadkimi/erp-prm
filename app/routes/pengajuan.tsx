@@ -82,15 +82,16 @@ export default function Pengajuan() {
               <select className={styles.select} value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
                 <option value="all">Semua Status</option>
                 <option value="draft">Draft</option>
-                <option value="pending_ketua">Pending Ketua</option>
-                <option value="pending_prm">Pending PRM</option>
-                <option value="pending_sekretaris">Pending Sekretaris</option>
-                <option value="approved">Disetujui</option>
-                <option value="cair">Dana Cair</option>
-                <option value="lpj_submitted">LPJ Disubmit</option>
-                <option value="completed">Selesai</option>
+                <option value="submitted">Diajukan</option>
+                <option value="pending_ketua">Menunggu Ketua</option>
+                <option value="pending_prm">Menunggu PRM</option>
+                <option value="ready_for_disbursement">Siap Dicairkan</option>
+                <option value="funded">Dana Dicairkan</option>
+                <option value="purchased">Sudah Dibeli</option>
+                <option value="accounted">Dipertanggungjawabkan</option>
+                <option value="closed">Selesai</option>
                 <option value="rejected">Ditolak</option>
-                <option value="revision">Revisi</option>
+                <option value="revision">Perlu Revisi</option>
               </select>
             </div>
 
