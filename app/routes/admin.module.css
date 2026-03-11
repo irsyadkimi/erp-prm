@@ -1,0 +1,521 @@
+.page {
+  padding: var(--space-7);
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-7);
+}
+
+/* Header */
+.pageHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.pageTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.pageTitleIcon {
+  width: 36px;
+  height: 36px;
+  color: var(--color-accent-9);
+  flex-shrink: 0;
+}
+
+.heading {
+  font-size: var(--font-size-5);
+  font-weight: 700;
+  color: var(--color-neutral-12);
+  margin: 0;
+}
+
+.subheading {
+  font-size: var(--font-size-2);
+  color: var(--color-neutral-11);
+  margin: var(--space-1) 0 0;
+}
+
+/* Stats */
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-5);
+}
+
+@media (max-width: 768px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.statCard {
+  background: var(--color-neutral-2);
+  border: 1px solid var(--color-neutral-5);
+  border-radius: var(--radius-4);
+  padding: var(--space-5) var(--space-6);
+}
+
+.statValue {
+  font-size: var(--font-size-6);
+  font-weight: 700;
+  color: var(--color-accent-9);
+  line-height: 1;
+  margin-bottom: var(--space-2);
+}
+
+.statLabel {
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-11);
+}
+
+/* Sections */
+.section {
+  background: var(--color-neutral-2);
+  border: 1px solid var(--color-neutral-5);
+  border-radius: var(--radius-4);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-3);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* Majelis Coverage Grid */
+.majelisGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-4);
+}
+
+.majelisCard {
+  border-radius: var(--radius-3);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border: 1px solid;
+}
+
+.majelisCardOk {
+  background: var(--color-success-2);
+  border-color: var(--color-success-6);
+}
+
+.majelisCardEmpty {
+  background: var(--color-error-2);
+  border-color: var(--color-error-6);
+}
+
+.majelisCardName {
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+  line-height: 1.3;
+}
+
+.majelisSekList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.majelisSekName {
+  font-size: var(--font-size-1);
+  color: var(--color-success-11);
+  font-weight: 500;
+}
+
+.majelisEmpty {
+  font-size: var(--font-size-1);
+  color: var(--color-error-11);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.btnAddSekretaris {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-1);
+  color: var(--color-accent-11);
+  background: transparent;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  margin-top: var(--space-1);
+  font-weight: 500;
+  transition: color 120ms;
+}
+
+.btnAddSekretaris:hover {
+  color: var(--color-accent-9);
+}
+
+/* Filter bar */
+.filterBar {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
+/* Table */
+.tableWrap {
+  overflow-x: auto;
+  border-radius: var(--radius-3);
+  border: 1px solid var(--color-neutral-5);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-2);
+}
+
+.table th {
+  background: var(--color-neutral-3);
+  color: var(--color-neutral-11);
+  font-weight: 600;
+  font-size: var(--font-size-1);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: var(--space-3) var(--space-4);
+  text-align: left;
+}
+
+.table td {
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--color-neutral-4);
+  color: var(--color-neutral-12);
+  vertical-align: middle;
+}
+
+.table tbody tr:hover td {
+  background: var(--color-neutral-3);
+}
+
+.emptyRow {
+  text-align: center;
+  color: var(--color-neutral-10);
+  padding: var(--space-7) !important;
+}
+
+.userCell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--color-accent-4);
+  color: var(--color-accent-11);
+  font-weight: 700;
+  font-size: var(--font-size-1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.userName {
+  font-weight: 500;
+  color: var(--color-neutral-12);
+}
+
+.majelisCell {
+  color: var(--color-neutral-11);
+  font-size: var(--font-size-1);
+}
+
+/* Role badges */
+.roleBadge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: var(--radius-round);
+  font-size: var(--font-size-1);
+  font-weight: 500;
+}
+
+.role_admin {
+  background: var(--color-accent-3);
+  color: var(--color-accent-11);
+}
+
+.role_prm {
+  background: var(--indigo-3);
+  color: var(--indigo-11);
+}
+
+.role_sekretaris {
+  background: var(--color-success-3);
+  color: var(--color-success-11);
+}
+
+.role_ketua_majelis {
+  background: var(--amber-3);
+  color: var(--amber-11);
+}
+
+.role_pic_majelis {
+  background: var(--color-neutral-4);
+  color: var(--color-neutral-11);
+}
+
+/* Action buttons */
+.actionBtns {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+
+.btnIcon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-2);
+  background: transparent;
+  border: 1px solid var(--color-neutral-5);
+  color: var(--color-neutral-11);
+  cursor: pointer;
+  transition: all 120ms;
+}
+
+.btnIcon:hover {
+  background: var(--color-accent-3);
+  border-color: var(--color-accent-7);
+  color: var(--color-accent-11);
+}
+
+.btnIconDanger:hover {
+  background: var(--color-error-3);
+  border-color: var(--color-error-7);
+  color: var(--color-error-11);
+}
+
+/* Buttons */
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-accent-9);
+  color: var(--color-accent-contrast);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: background 120ms;
+}
+
+.btnPrimary:hover {
+  background: var(--color-accent-10);
+}
+
+.btnSecondary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-neutral-3);
+  color: var(--color-neutral-11);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-2);
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid var(--color-neutral-5);
+  transition: background 120ms;
+}
+
+.btnSecondary:hover {
+  background: var(--color-neutral-4);
+}
+
+.btnDanger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  background: var(--color-error-9);
+  color: var(--color-error-contrast);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: background 120ms;
+}
+
+.btnDanger:hover {
+  background: var(--color-error-10);
+}
+
+/* Select */
+.select {
+  height: 38px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-3);
+  background: var(--color-neutral-1);
+  color: var(--color-neutral-12);
+  font-size: var(--font-size-2);
+  cursor: pointer;
+  min-width: 180px;
+}
+
+.select:focus {
+  outline: 2px solid var(--color-accent-7);
+  outline-offset: 1px;
+}
+
+/* Modal */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  padding: var(--space-5);
+}
+
+.modal {
+  background: var(--color-neutral-1);
+  border-radius: var(--radius-5);
+  width: 100%;
+  max-width: 460px;
+  box-shadow: var(--shadow-4);
+  overflow: hidden;
+}
+
+.modalHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--color-neutral-4);
+}
+
+.modalTitle {
+  font-size: var(--font-size-3);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+  margin: 0;
+}
+
+.btnClose {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-2);
+  background: transparent;
+  border: none;
+  color: var(--color-neutral-10);
+  cursor: pointer;
+  transition: background 120ms;
+}
+
+.btnClose:hover {
+  background: var(--color-neutral-4);
+}
+
+/* Form */
+.form {
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.formLabel {
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+}
+
+.input {
+  height: 40px;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-3);
+  background: var(--color-neutral-2);
+  color: var(--color-neutral-12);
+  font-size: var(--font-size-2);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.input:focus {
+  outline: 2px solid var(--color-accent-7);
+  outline-offset: 1px;
+  border-color: transparent;
+}
+
+.form .select {
+  width: 100%;
+  box-sizing: border-box;
+  min-width: unset;
+  height: 40px;
+}
+
+.formError {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-error-11);
+  font-size: var(--font-size-1);
+  background: var(--color-error-2);
+  border: 1px solid var(--color-error-6);
+  border-radius: var(--radius-2);
+  padding: var(--space-3) var(--space-4);
+}
+
+.formActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6) var(--space-6);
+}
+
+/* Delete modal body */
+.deleteBody {
+  padding: var(--space-5) var(--space-6) var(--space-2);
+  color: var(--color-neutral-11);
+  font-size: var(--font-size-2);
+  line-height: 1.6;
+}
+
+.deleteBody strong {
+  color: var(--color-neutral-12);
+}

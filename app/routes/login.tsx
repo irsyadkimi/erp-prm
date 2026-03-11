@@ -2,7 +2,8 @@ import React from "react";
 import type { Route } from "./+types/login";
 import { useNavigate } from "react-router";
 import { Building2, CheckCircle, LogIn } from "lucide-react";
-import { MOCK_USERS, type UserProfile } from "~/data/auth";
+import type { UserProfile } from "~/data/auth";
+import { loadUsers } from "~/data/users";
 import { useAuth } from "~/hooks/use-auth";
 import styles from "./login.module.css";
 
@@ -26,6 +27,11 @@ export default function Login() {
   const { user, login } = useAuth();
   const navigate = useNavigate();
   const [selected, setSelected] = React.useState<UserProfile | null>(null);
+  const [allUsers, setAllUsers] = React.useState<UserProfile[]>([]);
+
+  React.useEffect(() => {
+    setAllUsers(loadUsers());
+  }, []);
 
   React.useEffect(() => {
     if (user) navigate("/");
@@ -40,7 +46,7 @@ export default function Login() {
   const grouped = ROLE_ORDER.map((role) => ({
     role,
     label: ROLE_SECTION_LABELS[role],
-    users: MOCK_USERS.filter((u) => u.role === role),
+    users: allUsers.filter((u) => u.role === role),
   })).filter((g) => g.users.length > 0);
 
   return (
