@@ -1,10 +1,11 @@
 import React from "react";
 import type { Route } from "./+types/pengajuan.baru";
 import { Link, useNavigate } from "react-router";
-import { Plus, Trash2, Info } from "lucide-react";
+import { Plus, Trash2, Info, AlertTriangle } from "lucide-react";
 import { AppLayout } from "~/components/app-layout";
 import { toast } from "~/hooks/use-toast";
 import { generateRequestNumber, mockProposals } from "~/data/proposals";
+import { mockBudgets } from "~/data/budgets";
 import styles from "./pengajuan.baru.module.css";
 
 export function meta({}: Route.MetaArgs) {
@@ -62,6 +63,14 @@ export default function PengajuanBaru() {
   const [description, setDescription] = React.useState("");
   const [items, setItems] = React.useState<Item[]>([{ id: "1", name: "", quantity: 1, unitPrice: 0 }]);
 
+  const selectedBudget = React.useMemo(
+    () => mockBudgets.find((b) => b.majelis === majelis),
+    [majelis],
+  );
+
+  const totalAmount = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+  const budgetExceeded = selectedBudget ? totalAmount > selectedBudget.remaining : false;
+
   const addItem = () => {
     setItems((prev) => [
       ...prev,
@@ -77,9 +86,6 @@ export default function PengajuanBaru() {
     setItems((prev) => prev.map((item) => (item.id === id ? { ...item, [field]: value } : item)));
   };
 
-  const calculateTotal = () =>
-    items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
-
   const formatCurrency = (amount: number) =>
     new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(amount);
 
@@ -90,6 +96,14 @@ export default function PengajuanBaru() {
     }
     if (items.some((item) => !item.name || item.quantity <= 0 || item.unitPrice <= 0)) {
       toast({ title: "Error", description: "Mohon lengkapi semua item dengan benar", variant: "destructive" });
+      return false;
+    }
+    if (budgetExceeded) {
+      toast({
+        title: "Anggaran Tidak Mencukupi",
+        description: `Total pengajuan (${formatCurrency(totalAmount)}) melebihi sisa anggaran ${majelis} (${formatCurrency(selectedBudget?.remaining ?? 0)}). Pengajuan tidak dapat disubmit.`,
+        variant: "destructive",
+      });
       return false;
     }
     return true;
@@ -270,10 +284,24 @@ export default function PengajuanBaru() {
               <span>Tambah Barang</span>
             </button>
 
-            <div className={styles.totalSection}>
+            <div className={`${styles.totalSection} ${budgetExceeded ? styles.totalSectionError : ""}`}>
               <span className={styles.totalLabel}>Total Anggaran:</span>
-              <span className={styles.totalAmount}>{formatCurrency(calculateTotal())}</span>
+              <span className={`${styles.totalAmount} ${budgetExceeded ? styles.totalAmountError : ""}`}>
+                {formatCurrency(totalAmount)}
+              </span>
             </div>
+
+            {/* Hard Budget Limit Warning */}
+            {selectedBudget && (
+              <div className={`${styles.budgetStatus} ${budgetExceeded ? styles.budgetStatusError : styles.budgetStatusOk}`}>
+                <AlertTriangle style={{ width: "14px", height: "14px", flexShrink: 0 }} />
+                <span>
+                  {budgetExceeded
+                    ? `⛔ DITOLAK: Total pengajuan melebihi sisa anggaran ${majelis}. Sisa anggaran: ${formatCurrency(selectedBudget.remaining)}`
+                    : `Sisa anggaran ${majelis}: ${formatCurrency(selectedBudget.remaining)}`}
+                </span>
+              </div>
+            )}
           </div>
 
           <div className={styles.section}>

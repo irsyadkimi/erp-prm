@@ -12,16 +12,23 @@ import {
   Plus,
   Clock,
   AlertTriangle,
+  Download,
+  MessageSquare,
+  Send,
+  Image,
+  File,
+  FileCheck,
 } from "lucide-react";
 import { AppLayout } from "~/components/app-layout";
 import { StatusBadge } from "~/components/status-badge";
 import {
   mockProposals,
-  type ProposalItem,
   TERMINAL_STATUSES,
   PIC_EDITABLE_STATUSES,
   validateInvoiceTotal,
   STATUS_LABELS,
+  ATTACHMENT_TYPE_LABELS,
+  type AttachmentType,
 } from "~/data/proposals";
 import { toast } from "~/hooks/use-toast";
 import styles from "./pengajuan.$id.module.css";
@@ -47,6 +54,15 @@ const AUDIT_ACTION_LABELS: Record<string, string> = {
   rejected: "Ditolak",
 };
 
+const ATTACHMENT_ICONS: Record<AttachmentType, React.ElementType> = {
+  proposal: FileText,
+  quotation: FileCheck,
+  invoice: FileCheck,
+  photo: Image,
+  lpj: FileText,
+  other: File,
+};
+
 type ItemStatus = "approved" | "rejected";
 
 export default function PengajuanDetail() {
@@ -55,6 +71,7 @@ export default function PengajuanDetail() {
   const [itemStatuses, setItemStatuses] = React.useState<Record<string, ItemStatus>>({});
   const [invoiceAmount, setInvoiceAmount] = React.useState("");
   const [invoiceError, setInvoiceError] = React.useState<string | null>(null);
+  const [newComment, setNewComment] = React.useState("");
 
   const proposal = mockProposals.find((p) => p.id === id);
 
@@ -84,6 +101,11 @@ export default function PengajuanDetail() {
       minute: "2-digit",
     });
 
+  const formatFileSize = (kb: number) => {
+    if (kb >= 1024) return `${(kb / 1024).toFixed(1)} MB`;
+    return `${kb} KB`;
+  };
+
   const isTerminal = TERMINAL_STATUSES.includes(proposal.status);
   const isPicEditable = PIC_EDITABLE_STATUSES.includes(proposal.status);
   const isLocked = !isPicEditable && !isTerminal;
@@ -105,6 +127,14 @@ export default function PengajuanDetail() {
   const rejectedTotal = rejectedItems.reduce((sum, item) => sum + item.total, 0);
 
   const handleApprove = () => {
+    if (!comment.trim()) {
+      toast({
+        title: "Catatan Diperlukan",
+        description: "Mohon berikan catatan/alasan persetujuan (wajib diisi).",
+        variant: "destructive",
+      });
+      return;
+    }
     const partialCount = rejectedItems.length;
     toast({
       title: "Berhasil",
@@ -170,18 +200,59 @@ export default function PengajuanDetail() {
     });
   };
 
+  const handleSendComment = () => {
+    if (!newComment.trim()) return;
+    toast({
+      title: "Komentar Dikirim",
+      description: "Komentar Anda telah ditambahkan ke diskusi.",
+    });
+    setNewComment("");
+  };
+
+  const handleExportPDF = () => {
+    toast({
+      title: "Export PDF",
+      description: `Surat Pengajuan ${proposal.requestNumber} sedang disiapkan...`,
+    });
+  };
+
+  const handleExportExcel = () => {
+    toast({
+      title: "Export Excel",
+      description: `Data ${proposal.requestNumber} diekspor ke file Excel.`,
+    });
+  };
+
   const showApprovalBox = ["pending_ketua", "pending_prm", "ready_for_disbursement"].includes(proposal.status);
   const showExpenseReportUpload = proposal.status === "funded";
   const hasRejectedItems = rejectedItems.length > 0;
+
+  // Group attachments by type
+  const proposalDocs = proposal.attachments.filter((a) => a.type === "proposal");
+  const quotationDocs = proposal.attachments.filter((a) => a.type === "quotation");
+  const invoiceDocs = proposal.attachments.filter((a) => ["invoice", "photo", "lpj"].includes(a.type));
+  const otherDocs = proposal.attachments.filter((a) => a.type === "other");
 
   return (
     <AppLayout>
       <div className={styles.container}>
         <div className={styles.header}>
-          <Link to="/pengajuan" className={styles.backLink}>
-            <ArrowLeft />
-            <span>Kembali ke Daftar Pengajuan</span>
-          </Link>
+          <div className={styles.headerTopRow}>
+            <Link to="/pengajuan" className={styles.backLink}>
+              <ArrowLeft />
+              <span>Kembali ke Daftar Pengajuan</span>
+            </Link>
+            <div className={styles.exportActions}>
+              <button className={styles.exportBtn} onClick={handleExportPDF}>
+                <Download />
+                <span>PDF</span>
+              </button>
+              <button className={styles.exportBtn} onClick={handleExportExcel}>
+                <Download />
+                <span>Excel</span>
+              </button>
+            </div>
+          </div>
 
           <div className={styles.titleRow}>
             <div className={styles.titleBlock}>
@@ -249,6 +320,7 @@ export default function PengajuanDetail() {
 
         <div className={styles.contentGrid}>
           <div>
+            {/* Proposal Info */}
             <div className={styles.section}>
               <h2 className={styles.sectionTitle}>Informasi Pengajuan</h2>
               <div className={styles.infoGrid}>
@@ -289,6 +361,7 @@ export default function PengajuanDetail() {
               </div>
             </div>
 
+            {/* Items table */}
             <div className={styles.section}>
               <h2 className={styles.sectionTitle}>Daftar Barang</h2>
               {showApprovalBox && (
@@ -349,21 +422,13 @@ export default function PengajuanDetail() {
                   {showApprovalBox && hasRejectedItems && (
                     <>
                       <tr className={styles.summaryRow}>
-                        <td colSpan={4} className={styles.summaryLabel}>
-                          Dana Disetujui
-                        </td>
-                        <td className={`${styles.totalAmount} ${styles.approvedTotal}`}>
-                          {formatCurrency(approvedTotal)}
-                        </td>
+                        <td colSpan={4} className={styles.summaryLabel}>Dana Disetujui</td>
+                        <td className={`${styles.totalAmount} ${styles.approvedTotal}`}>{formatCurrency(approvedTotal)}</td>
                         <td />
                       </tr>
                       <tr className={styles.summaryRow}>
-                        <td colSpan={4} className={styles.summaryLabel}>
-                          Dana Ditolak
-                        </td>
-                        <td className={`${styles.totalAmount} ${styles.rejectedTotal}`}>
-                          {formatCurrency(rejectedTotal)}
-                        </td>
+                        <td colSpan={4} className={styles.summaryLabel}>Dana Ditolak</td>
+                        <td className={`${styles.totalAmount} ${styles.rejectedTotal}`}>{formatCurrency(rejectedTotal)}</td>
                         <td />
                       </tr>
                     </>
@@ -372,20 +437,123 @@ export default function PengajuanDetail() {
               </table>
             </div>
 
-            {proposal.attachments && proposal.attachments.length > 0 && (
+            {/* Attachment System */}
+            {proposal.attachments.length > 0 && (
               <div className={styles.section}>
-                <h2 className={styles.sectionTitle}>Dokumen Pendukung</h2>
-                <div className={styles.attachmentList}>
-                  {proposal.attachments.map((file, index) => (
-                    <div key={index} className={styles.attachmentItem}>
-                      <FileText />
-                      <span>{file}</span>
+                <h2 className={styles.sectionTitle}>Dokumen & Lampiran</h2>
+
+                {proposalDocs.length > 0 && (
+                  <div className={styles.attachmentGroup}>
+                    <div className={styles.attachmentGroupLabel}>Dokumen Proposal</div>
+                    <div className={styles.attachmentList}>
+                      {proposalDocs.map((att) => {
+                        const Icon = ATTACHMENT_ICONS[att.type];
+                        return (
+                          <div key={att.id} className={styles.attachmentItem}>
+                            <Icon className={styles.attachmentIcon} />
+                            <div className={styles.attachmentInfo}>
+                              <div className={styles.attachmentName}>{att.name}</div>
+                              <div className={styles.attachmentMeta}>
+                                {formatFileSize(att.sizeKb)} · {att.uploadedBy} · {formatDate(att.uploadedAt)}
+                              </div>
+                            </div>
+                            <button className={styles.downloadBtn} title="Unduh file">
+                              <Download style={{ width: "14px", height: "14px" }} />
+                            </button>
+                          </div>
+                        );
+                      })}
                     </div>
-                  ))}
+                  </div>
+                )}
+
+                {quotationDocs.length > 0 && (
+                  <div className={styles.attachmentGroup}>
+                    <div className={styles.attachmentGroupLabel}>Penawaran Harga (Quotation)</div>
+                    <div className={styles.attachmentList}>
+                      {quotationDocs.map((att) => {
+                        const Icon = ATTACHMENT_ICONS[att.type];
+                        return (
+                          <div key={att.id} className={styles.attachmentItem}>
+                            <Icon className={styles.attachmentIcon} />
+                            <div className={styles.attachmentInfo}>
+                              <div className={styles.attachmentName}>{att.name}</div>
+                              <div className={styles.attachmentMeta}>
+                                {formatFileSize(att.sizeKb)} · {att.uploadedBy} · {formatDate(att.uploadedAt)}
+                              </div>
+                            </div>
+                            <button className={styles.downloadBtn} title="Unduh file">
+                              <Download style={{ width: "14px", height: "14px" }} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {invoiceDocs.length > 0 && (
+                  <div className={styles.attachmentGroup}>
+                    <div className={styles.attachmentGroupLabel}>Invoice & Bukti Pembelian</div>
+                    <div className={styles.attachmentList}>
+                      {invoiceDocs.map((att) => {
+                        const Icon = ATTACHMENT_ICONS[att.type];
+                        return (
+                          <div key={att.id} className={styles.attachmentItem}>
+                            <Icon className={styles.attachmentIcon} />
+                            <div className={styles.attachmentInfo}>
+                              <div className={styles.attachmentName}>{att.name}</div>
+                              <div className={styles.attachmentMeta}>
+                                {ATTACHMENT_TYPE_LABELS[att.type]} · {formatFileSize(att.sizeKb)} · {att.uploadedBy}
+                              </div>
+                            </div>
+                            <button className={styles.downloadBtn} title="Unduh file">
+                              <Download style={{ width: "14px", height: "14px" }} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {otherDocs.length > 0 && (
+                  <div className={styles.attachmentGroup}>
+                    <div className={styles.attachmentGroupLabel}>Dokumen Lainnya</div>
+                    <div className={styles.attachmentList}>
+                      {otherDocs.map((att) => {
+                        const Icon = ATTACHMENT_ICONS[att.type];
+                        return (
+                          <div key={att.id} className={styles.attachmentItem}>
+                            <Icon className={styles.attachmentIcon} />
+                            <div className={styles.attachmentInfo}>
+                              <div className={styles.attachmentName}>{att.name}</div>
+                              <div className={styles.attachmentMeta}>
+                                {formatFileSize(att.sizeKb)} · {att.uploadedBy}
+                              </div>
+                            </div>
+                            <button className={styles.downloadBtn} title="Unduh file">
+                              <Download style={{ width: "14px", height: "14px" }} />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {/* Upload additional attachment */}
+                <div className={styles.uploadNewAttachment}>
+                  <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.xlsx" id="add-attachment" style={{ display: "none" }} />
+                  <label htmlFor="add-attachment" className={styles.uploadNewBtn}>
+                    <Upload style={{ width: "14px", height: "14px" }} />
+                    Tambah Lampiran
+                  </label>
                 </div>
               </div>
             )}
 
+            {/* LPJ Upload */}
             {showExpenseReportUpload && (
               <div className={styles.lpjUpload}>
                 <h2 className={styles.lpjTitle}>Upload Expense Report (LPJ)</h2>
@@ -430,6 +598,54 @@ export default function PengajuanDetail() {
                 </button>
               </div>
             )}
+
+            {/* Comment System */}
+            <div className={styles.section}>
+              <h2 className={styles.sectionTitle}>
+                <span className={styles.sectionTitleWithIcon}>
+                  <MessageSquare style={{ width: "18px", height: "18px" }} />
+                  Diskusi ({proposal.comments.length})
+                </span>
+              </h2>
+
+              {proposal.comments.length > 0 ? (
+                <div className={styles.commentList}>
+                  {proposal.comments.map((c) => (
+                    <div key={c.id} className={styles.commentItem}>
+                      <div className={styles.commentAvatar}>{c.initials}</div>
+                      <div className={styles.commentBody}>
+                        <div className={styles.commentHeader}>
+                          <span className={styles.commentAuthor}>{c.userName}</span>
+                          <span className={styles.commentRole}>{c.userRole}</span>
+                          <span className={styles.commentDate}>{formatDate(c.timestamp)}</span>
+                        </div>
+                        <div className={styles.commentMessage}>{c.message}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className={styles.emptyComments}>Belum ada diskusi untuk pengajuan ini.</div>
+              )}
+
+              <div className={styles.commentForm}>
+                <textarea
+                  className={styles.commentInput}
+                  placeholder="Tulis komentar atau pertanyaan..."
+                  value={newComment}
+                  onChange={(e) => setNewComment(e.target.value)}
+                  rows={3}
+                />
+                <button
+                  className={styles.sendCommentBtn}
+                  onClick={handleSendComment}
+                  disabled={!newComment.trim()}
+                >
+                  <Send style={{ width: "14px", height: "14px" }} />
+                  Kirim
+                </button>
+              </div>
+            </div>
           </div>
 
           <div>
@@ -449,14 +665,20 @@ export default function PengajuanDetail() {
                 )}
 
                 <div className={styles.commentBox}>
-                  <label className={styles.commentLabel}>Catatan/Komentar</label>
+                  <label className={styles.commentLabel}>
+                    Catatan / Alasan <span className={styles.requiredMark}>*</span>
+                  </label>
                   <textarea
                     className={styles.commentTextarea}
-                    placeholder="Berikan catatan atau komentar..."
+                    placeholder="Wajib diisi: berikan catatan persetujuan, alasan revisi, atau alasan penolakan..."
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                   />
+                  <p className={styles.approvalNoteHint}>
+                    Catatan ini akan tersimpan di riwayat persetujuan dan audit log.
+                  </p>
                 </div>
+
                 <div className={styles.approvalActions}>
                   <button
                     className={`${styles.approvalButton} ${styles.approveButton}`}
@@ -516,7 +738,17 @@ export default function PengajuanDetail() {
                           <span className={styles.timelineDate}>{formatDate(log.timestamp)}</span>
                         </div>
                         <div className={styles.timelineName}>{log.approver}</div>
-                        {log.comment && <div className={styles.timelineComment}>{log.comment}</div>}
+                        {log.comment && (
+                          <div className={`${styles.timelineComment} ${
+                            log.action === "rejected"
+                              ? styles.timelineCommentRejected
+                              : log.action === "revision"
+                                ? styles.timelineCommentRevision
+                                : ""
+                          }`}>
+                            {log.comment}
+                          </div>
+                        )}
                       </div>
                     </div>
                   ))}

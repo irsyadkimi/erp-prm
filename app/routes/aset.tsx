@@ -1,8 +1,8 @@
 import React from "react";
 import type { Route } from "./+types/aset";
-import { Package } from "lucide-react";
+import { Package, MapPin, User, Tag, Download, Plus } from "lucide-react";
 import { AppLayout } from "~/components/app-layout";
-import { mockAssets } from "~/data/assets";
+import { mockAssets, ASSET_STATUS_LABELS, type AssetStatus, type AssetCondition } from "~/data/assets";
 import { mockBudgets } from "~/data/budgets";
 import { useAuth } from "~/hooks/use-auth";
 import { canSeeAllMajelis } from "~/data/auth";
@@ -10,13 +10,30 @@ import styles from "./aset.module.css";
 
 export function meta({}: Route.MetaArgs) {
   return [
-    { title: "Aset & Anggaran - Majelis-ERP" },
-    { name: "description", content: "Inventarisasi barang dan pemantauan anggaran" },
+    { title: "Manajemen Aset - Majelis-ERP" },
+    { name: "description", content: "Asset register dan inventarisasi barang organisasi" },
   ];
 }
 
+type Tab = "assets" | "budgets";
+
+const CONDITION_COLORS: Record<AssetCondition, string> = {
+  baik: styles.conditionGood,
+  "rusak ringan": styles.conditionMinor,
+  "rusak berat": styles.conditionMajor,
+};
+
+const STATUS_COLORS: Record<AssetStatus, string> = {
+  aktif: styles.statusAktif,
+  dalam_perbaikan: styles.statusPerbaikan,
+  dihapuskan: styles.statusDihapus,
+};
+
 export default function Aset() {
-  const [activeTab, setActiveTab] = React.useState<"assets" | "budgets">("assets");
+  const [activeTab, setActiveTab] = React.useState<Tab>("assets");
+  const [searchQuery, setSearchQuery] = React.useState("");
+  const [categoryFilter, setCategoryFilter] = React.useState("");
+  const [statusFilter, setStatusFilter] = React.useState<AssetStatus | "">("");
   const { user } = useAuth();
 
   const formatCurrency = (amount: number) =>
@@ -27,31 +44,84 @@ export default function Aset() {
 
   const isAdmin = !user || canSeeAllMajelis(user.role);
 
-  const visibleAssets = isAdmin
-    ? mockAssets
-    : mockAssets.filter((a) => a.majelis === user?.majelis);
+  const baseAssets = isAdmin ? mockAssets : mockAssets.filter((a) => a.majelis === user?.majelis);
 
-  const visibleBudgets = isAdmin
-    ? mockBudgets
-    : mockBudgets.filter((b) => b.majelis === user?.majelis);
+  const categories = [...new Set(baseAssets.map((a) => a.category))].sort();
+
+  const visibleAssets = baseAssets.filter((a) => {
+    const matchSearch =
+      !searchQuery ||
+      a.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      a.assetCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      a.assignedTo.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchCategory = !categoryFilter || a.category === categoryFilter;
+    const matchStatus = !statusFilter || a.status === statusFilter;
+    return matchSearch && matchCategory && matchStatus;
+  });
+
+  const visibleBudgets = isAdmin ? mockBudgets : mockBudgets.filter((b) => b.majelis === user?.majelis);
 
   const totalAssets = visibleAssets.length;
   const totalAssetValue = visibleAssets.reduce((sum, asset) => sum + asset.totalValue, 0);
+  const activeAssets = visibleAssets.filter((a) => a.status === "aktif").length;
+  const needsRepair = visibleAssets.filter((a) => a.status === "dalam_perbaikan").length;
 
   const totalBudget = visibleBudgets.reduce((sum, b) => sum + b.totalAllocated, 0);
   const totalUsed = visibleBudgets.reduce((sum, b) => sum + b.used, 0);
   const totalRemaining = visibleBudgets.reduce((sum, b) => sum + b.remaining, 0);
 
+  const handleExportCSV = () => {
+    const headers = ["Kode Aset", "Nama", "Kategori", "Majelis", "Jumlah", "Nilai Satuan", "Total Nilai", "Lokasi", "Pengguna", "Status", "Kondisi", "Tanggal Akuisisi"];
+    const rows = visibleAssets.map((a) => [
+      a.assetCode,
+      a.name,
+      a.category,
+      a.majelis,
+      a.quantity,
+      a.unitPrice,
+      a.totalValue,
+      a.location,
+      a.assignedTo,
+      ASSET_STATUS_LABELS[a.status],
+      a.condition,
+      formatDate(a.acquisitionDate),
+    ]);
+    const csv = [headers, ...rows].map((row) => row.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `asset-register-${new Date().toISOString().split("T")[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <AppLayout>
       <div className={styles.container}>
         <div className={styles.header}>
-          <h1 className={styles.title}>Manajemen Aset & Anggaran</h1>
-          <p className={styles.subtitle}>
-            {isAdmin
-              ? "Inventarisasi dan pemantauan seluruh pagu anggaran organisasi"
-              : `Inventarisasi dan anggaran ${user?.majelis ?? ""}`}
-          </p>
+          <div className={styles.headerTop}>
+            <div>
+              <h1 className={styles.title}>Manajemen Aset</h1>
+              <p className={styles.subtitle}>
+                {isAdmin
+                  ? "Asset register dan pemantauan seluruh aset organisasi"
+                  : `Inventarisasi aset ${user?.majelis ?? ""}`}
+              </p>
+            </div>
+            {activeTab === "assets" && (
+              <div className={styles.headerActions}>
+                <button className={styles.exportBtn} onClick={handleExportCSV}>
+                  <Download />
+                  <span>Export CSV</span>
+                </button>
+                <button className={styles.addBtn}>
+                  <Plus />
+                  <span>Tambah Aset</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
 
         <div className={styles.tabs}>
@@ -59,7 +129,7 @@ export default function Aset() {
             className={`${styles.tab} ${activeTab === "assets" ? styles.active : ""}`}
             onClick={() => setActiveTab("assets")}
           >
-            Inventaris Aset
+            Asset Register
           </button>
           <button
             className={`${styles.tab} ${activeTab === "budgets" ? styles.active : ""}`}
@@ -73,18 +143,59 @@ export default function Aset() {
           <>
             <div className={styles.statsGrid}>
               <div className={styles.statCard}>
-                <div className={styles.statLabel}>Total Aset</div>
+                <div className={styles.statLabel}>Total Item Aset</div>
                 <div className={styles.statValue}>{totalAssets} Item</div>
               </div>
               <div className={styles.statCard}>
-                <div className={styles.statLabel}>Nilai Total Aset</div>
+                <div className={styles.statLabel}>Total Nilai Aset</div>
                 <div className={styles.statValue}>{formatCurrency(totalAssetValue)}</div>
               </div>
+              <div className={styles.statCard}>
+                <div className={styles.statLabel}>Aset Aktif</div>
+                <div className={styles.statValue}>{activeAssets} Item</div>
+              </div>
+              {needsRepair > 0 && (
+                <div className={`${styles.statCard} ${styles.statCardWarning}`}>
+                  <div className={styles.statLabel}>Dalam Perbaikan</div>
+                  <div className={styles.statValue}>{needsRepair} Item</div>
+                </div>
+              )}
+            </div>
+
+            <div className={styles.filterBar}>
+              <input
+                type="text"
+                className={styles.searchInput}
+                placeholder="Cari nama aset, kode, atau pengguna..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              <select
+                className={styles.filterSelect}
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+              >
+                <option value="">Semua Kategori</option>
+                {categories.map((cat) => (
+                  <option key={cat} value={cat}>{cat}</option>
+                ))}
+              </select>
+              <select
+                className={styles.filterSelect}
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as AssetStatus | "")}
+              >
+                <option value="">Semua Status</option>
+                {(Object.entries(ASSET_STATUS_LABELS) as [AssetStatus, string][]).map(([key, label]) => (
+                  <option key={key} value={key}>{label}</option>
+                ))}
+              </select>
             </div>
 
             <div className={styles.section}>
               <div className={styles.sectionHeader}>
                 <h2 className={styles.sectionTitle}>Daftar Inventaris Aset</h2>
+                <span className={styles.resultCount}>{visibleAssets.length} aset ditemukan</span>
               </div>
 
               {visibleAssets.length > 0 ? (
@@ -92,38 +203,54 @@ export default function Aset() {
                   <table className={styles.table}>
                     <thead>
                       <tr>
-                        <th>ID</th>
+                        <th>Kode Aset</th>
                         <th>Nama Barang</th>
                         <th>Kategori</th>
                         {isAdmin && <th>Majelis</th>}
-                        <th>Jumlah</th>
-                        <th>Nilai Satuan</th>
+                        <th>Qty</th>
+                        <th>Nilai Pembelian</th>
                         <th>Total Nilai</th>
-                        <th>Tanggal Akuisisi</th>
+                        <th>
+                          <div className={styles.thWithIcon}>
+                            <MapPin style={{ width: "12px", height: "12px" }} />
+                            Lokasi
+                          </div>
+                        </th>
+                        <th>
+                          <div className={styles.thWithIcon}>
+                            <User style={{ width: "12px", height: "12px" }} />
+                            Pengguna
+                          </div>
+                        </th>
+                        <th>Status</th>
                         <th>Kondisi</th>
+                        <th>Tanggal Akuisisi</th>
                       </tr>
                     </thead>
                     <tbody>
                       {visibleAssets.map((asset) => (
                         <tr key={asset.id}>
-                          <td>{asset.id}</td>
+                          <td className={styles.assetCode}>{asset.assetCode}</td>
                           <td className={styles.assetName}>{asset.name}</td>
-                          <td>{asset.category}</td>
+                          <td>
+                            <span className={styles.categoryTag}>
+                              <Tag style={{ width: "10px", height: "10px" }} />
+                              {asset.category}
+                            </span>
+                          </td>
                           {isAdmin && <td>{asset.majelis}</td>}
                           <td>{asset.quantity}</td>
                           <td>{formatCurrency(asset.unitPrice)}</td>
-                          <td>{formatCurrency(asset.totalValue)}</td>
-                          <td>{formatDate(asset.acquisitionDate)}</td>
+                          <td className={styles.valueCell}>{formatCurrency(asset.totalValue)}</td>
+                          <td>{asset.location}</td>
+                          <td>{asset.assignedTo}</td>
                           <td>
-                            <span
-                              className={`${styles.conditionBadge} ${
-                                asset.condition === "baik"
-                                  ? styles.good
-                                  : asset.condition === "rusak ringan"
-                                    ? styles.minor
-                                    : styles.major
-                              }`}
-                            >
+                            <span className={`${styles.statusBadge} ${STATUS_COLORS[asset.status]}`}>
+                              {ASSET_STATUS_LABELS[asset.status]}
+                            </span>
+                          </td>
+                          <td>
+                            <span className={`${styles.conditionBadge} ${CONDITION_COLORS[asset.condition]}`}>
                               {asset.condition === "baik"
                                 ? "Baik"
                                 : asset.condition === "rusak ringan"
@@ -131,6 +258,7 @@ export default function Aset() {
                                   : "Rusak Berat"}
                             </span>
                           </td>
+                          <td>{formatDate(asset.acquisitionDate)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -139,7 +267,8 @@ export default function Aset() {
               ) : (
                 <div className={styles.emptyState}>
                   <Package className={styles.emptyIcon} />
-                  <div className={styles.emptyTitle}>Belum ada aset tercatat</div>
+                  <div className={styles.emptyTitle}>Tidak ada aset ditemukan</div>
+                  <div className={styles.emptySubtitle}>Coba ubah filter pencarian</div>
                 </div>
               )}
             </div>

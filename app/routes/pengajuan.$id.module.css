@@ -754,3 +754,305 @@
   margin-top: var(--space-2);
   border-left: 2px solid var(--color-neutral-7);
 }
+
+/* Header top row with back link + export */
+.headerTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-3);
+}
+
+.exportActions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.exportBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-neutral-3);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-2);
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-12);
+  cursor: pointer;
+  transition: background 150ms var(--ease);
+}
+
+.exportBtn:hover {
+  background: var(--color-neutral-4);
+}
+
+.exportBtn svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Approval note required mark */
+.requiredMark {
+  color: var(--color-error-9);
+}
+
+.approvalNoteHint {
+  font-size: var(--font-size-0);
+  color: var(--color-neutral-10);
+  margin-top: var(--space-1);
+  font-style: italic;
+}
+
+/* Section title with icon */
+.sectionTitleWithIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Attachment system */
+.attachmentGroup {
+  margin-bottom: var(--space-4);
+}
+
+.attachmentGroupLabel {
+  font-size: var(--font-size-0);
+  font-weight: 600;
+  color: var(--color-neutral-11);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: var(--space-2);
+}
+
+.attachmentList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.attachmentItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-neutral-3);
+  border-radius: var(--radius-3);
+  border: 1px solid var(--color-neutral-5);
+  transition: background 150ms var(--ease);
+}
+
+.attachmentItem:hover {
+  background: var(--color-neutral-4);
+}
+
+.attachmentIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--color-accent-9);
+  flex-shrink: 0;
+}
+
+.attachmentInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.attachmentName {
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  color: var(--color-neutral-12);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.attachmentMeta {
+  font-size: var(--font-size-0);
+  color: var(--color-neutral-10);
+  margin-top: 2px;
+}
+
+.downloadBtn {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-2);
+  color: var(--color-neutral-11);
+  cursor: pointer;
+  transition: all 150ms var(--ease);
+  flex-shrink: 0;
+}
+
+.downloadBtn:hover {
+  background: var(--color-accent-3);
+  border-color: var(--color-accent-7);
+  color: var(--color-accent-11);
+}
+
+.uploadNewAttachment {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--color-neutral-6);
+}
+
+.uploadNewBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: transparent;
+  border: 1px dashed var(--color-neutral-7);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-11);
+  cursor: pointer;
+  transition: all 150ms var(--ease);
+}
+
+.uploadNewBtn:hover {
+  border-color: var(--color-accent-7);
+  color: var(--color-accent-11);
+  background: var(--color-accent-2);
+}
+
+/* Comment system */
+.commentList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.commentItem {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.commentAvatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--color-accent-9);
+  color: var(--color-accent-contrast);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--font-size-1);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.commentBody {
+  flex: 1;
+  background: var(--color-neutral-3);
+  border-radius: var(--radius-3);
+  padding: var(--space-3);
+}
+
+.commentHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.commentAuthor {
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+}
+
+.commentRole {
+  font-size: var(--font-size-0);
+  color: var(--color-neutral-10);
+  background: var(--color-neutral-4);
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-round);
+}
+
+.commentDate {
+  font-size: var(--font-size-0);
+  color: var(--color-neutral-10);
+  margin-left: auto;
+}
+
+.commentMessage {
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-12);
+  line-height: 1.5;
+}
+
+.emptyComments {
+  text-align: center;
+  padding: var(--space-5);
+  color: var(--color-neutral-10);
+  font-size: var(--font-size-1);
+}
+
+.commentForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-neutral-5);
+}
+
+.commentInput {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-1);
+  background: var(--color-neutral-1);
+  color: var(--color-neutral-12);
+  resize: vertical;
+}
+
+.commentInput:focus {
+  outline: none;
+  border-color: var(--color-accent-7);
+  box-shadow: 0 0 0 3px var(--color-accent-3);
+}
+
+.sendCommentBtn {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-accent-9);
+  color: var(--color-accent-contrast);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  transition: background 150ms var(--ease);
+  cursor: pointer;
+}
+
+.sendCommentBtn:hover:not(:disabled) {
+  background: var(--color-accent-10);
+}
+
+.sendCommentBtn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Timeline comment variants */
+.timelineCommentRejected {
+  border-left-color: var(--color-error-9) !important;
+  background: var(--color-error-2) !important;
+  color: var(--color-error-11) !important;
+}
+
+.timelineCommentRevision {
+  border-left-color: var(--amber-9) !important;
+  background: var(--amber-2) !important;
+  color: var(--amber-11) !important;
+}

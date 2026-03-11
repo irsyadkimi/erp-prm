@@ -48,7 +48,33 @@ export type ApprovalLog = {
   approver: string;
   role: string;
   action: "approved" | "rejected" | "revision";
+  /** Approval note — required on every approval action */
   comment: string;
+  timestamp: string;
+};
+
+export type AttachmentType = "proposal" | "quotation" | "invoice" | "photo" | "lpj" | "other";
+
+export type ProposalAttachment = {
+  id: string;
+  name: string;
+  type: AttachmentType;
+  /** Simulated file URL or filename */
+  url: string;
+  uploadedBy: string;
+  uploadedAt: string;
+  /** File size in KB */
+  sizeKb: number;
+};
+
+export type ProposalComment = {
+  id: string;
+  userId: string;
+  userName: string;
+  userRole: string;
+  /** Avatar initials */
+  initials: string;
+  message: string;
   timestamp: string;
 };
 
@@ -73,8 +99,12 @@ export type Proposal = {
   approvalLogs: ApprovalLog[];
   /** Full audit trail — every state change */
   auditLogs: AuditLog[];
-  attachments?: string[];
+  /** All attachments (proposal docs, quotations, invoices, photos) */
+  attachments: ProposalAttachment[];
+  /** LPJ-specific attachments (expense report) */
   lpjAttachments?: string[];
+  /** Discussion comments between approvers and PIC */
+  comments: ProposalComment[];
   createdAt: string;
   updatedAt: string;
 };
@@ -118,6 +148,15 @@ export function generateRequestNumber(year: number, sequence: number): string {
   return `REQ-${year}-${String(sequence).padStart(4, "0")}`;
 }
 
+export const ATTACHMENT_TYPE_LABELS: Record<AttachmentType, string> = {
+  proposal: "Proposal",
+  quotation: "Penawaran Harga",
+  invoice: "Invoice",
+  photo: "Foto",
+  lpj: "LPJ",
+  other: "Lainnya",
+};
+
 export const mockProposals: Proposal[] = [
   {
     requestNumber: "REQ-2026-0001",
@@ -157,7 +196,46 @@ export const mockProposals: Proposal[] = [
         timestamp: "2026-01-15T08:30:00Z",
       },
     ],
-    attachments: ["proposal_pendidikan.pdf"],
+    attachments: [
+      {
+        id: "ATT001",
+        name: "proposal_pendidikan.pdf",
+        type: "proposal",
+        url: "proposal_pendidikan.pdf",
+        uploadedBy: "Ahmad Fauzi",
+        uploadedAt: "2026-01-15T08:00:00Z",
+        sizeKb: 245,
+      },
+      {
+        id: "ATT002",
+        name: "penawaran_laptop_dell.pdf",
+        type: "quotation",
+        url: "penawaran_laptop_dell.pdf",
+        uploadedBy: "Ahmad Fauzi",
+        uploadedAt: "2026-01-15T08:05:00Z",
+        sizeKb: 128,
+      },
+    ],
+    comments: [
+      {
+        id: "C001",
+        userId: "U005",
+        userName: "Prof. Dr. Hamzah Ali",
+        userRole: "Ketua Majelis",
+        initials: "HA",
+        message: "Mohon lampirkan penawaran dari vendor kedua sebagai pembanding harga.",
+        timestamp: "2026-01-15T14:00:00Z",
+      },
+      {
+        id: "C002",
+        userId: "U001",
+        userName: "Ahmad Fauzi",
+        userRole: "PIC Majelis",
+        initials: "AF",
+        message: "Siap Pak, kami akan segera melampirkan penawaran dari vendor lain.",
+        timestamp: "2026-01-15T15:30:00Z",
+      },
+    ],
     createdAt: "2026-01-15T08:00:00Z",
     updatedAt: "2026-01-15T08:30:00Z",
   },
@@ -185,7 +263,7 @@ export const mockProposals: Proposal[] = [
         approver: "Dr. Muhammad Ridwan",
         role: "Ketua Majelis Tabligh",
         action: "approved",
-        comment: "Disetujui untuk mendukung kegiatan dakwah",
+        comment: "Disetujui untuk mendukung kegiatan dakwah. Peralatan sangat dibutuhkan.",
         timestamp: "2026-01-11T10:00:00Z",
       },
       {
@@ -193,7 +271,7 @@ export const mockProposals: Proposal[] = [
         approver: "H. Abdul Malik",
         role: "Ketua PRM",
         action: "approved",
-        comment: "Disetujui sesuai anggaran",
+        comment: "Disetujui sesuai anggaran. Pengadaan sangat relevan.",
         timestamp: "2026-01-12T14:30:00Z",
       },
       {
@@ -201,18 +279,57 @@ export const mockProposals: Proposal[] = [
         approver: "Hj. Fatimah Zahra",
         role: "Sekretaris",
         action: "approved",
-        comment: "Dana telah dicairkan",
+        comment: "Dana telah dicairkan melalui transfer bank.",
         timestamp: "2026-01-13T09:15:00Z",
       },
     ],
     auditLogs: [
       { id: "AL003", action: "created", userId: "U002", userName: "Siti Nurhaliza", userRole: "PIC Majelis", timestamp: "2026-01-10T09:00:00Z" },
       { id: "AL004", action: "submitted", userId: "U002", userName: "Siti Nurhaliza", userRole: "PIC Majelis", timestamp: "2026-01-10T09:10:00Z" },
-      { id: "AL005", action: "approved_ketua", userId: "U005", userName: "Dr. Muhammad Ridwan", userRole: "Ketua Majelis", timestamp: "2026-01-11T10:00:00Z", note: "Disetujui untuk mendukung kegiatan dakwah" },
+      { id: "AL005", action: "approved_ketua", userId: "U005", userName: "Dr. Muhammad Ridwan", userRole: "Ketua Majelis", timestamp: "2026-01-11T10:00:00Z", note: "Disetujui untuk mendukung kegiatan dakwah." },
       { id: "AL006", action: "approved_prm", userId: "U006", userName: "H. Abdul Malik", userRole: "Ketua PRM", timestamp: "2026-01-12T14:30:00Z", note: "Disetujui sesuai anggaran" },
       { id: "AL007", action: "funded", userId: "U007", userName: "Hj. Fatimah Zahra", userRole: "Sekretaris", timestamp: "2026-01-13T09:15:00Z", note: "Dana telah dicairkan" },
     ],
-    attachments: ["proposal_tabligh.pdf", "penawaran_sound.pdf"],
+    attachments: [
+      {
+        id: "ATT003",
+        name: "proposal_tabligh.pdf",
+        type: "proposal",
+        url: "proposal_tabligh.pdf",
+        uploadedBy: "Siti Nurhaliza",
+        uploadedAt: "2026-01-10T09:00:00Z",
+        sizeKb: 310,
+      },
+      {
+        id: "ATT004",
+        name: "penawaran_sound_suara_prima.pdf",
+        type: "quotation",
+        url: "penawaran_sound_suara_prima.pdf",
+        uploadedBy: "Siti Nurhaliza",
+        uploadedAt: "2026-01-10T09:05:00Z",
+        sizeKb: 95,
+      },
+      {
+        id: "ATT005",
+        name: "penawaran_sound_audio_jaya.pdf",
+        type: "quotation",
+        url: "penawaran_sound_audio_jaya.pdf",
+        uploadedBy: "Siti Nurhaliza",
+        uploadedAt: "2026-01-10T09:08:00Z",
+        sizeKb: 102,
+      },
+    ],
+    comments: [
+      {
+        id: "C003",
+        userId: "U007",
+        userName: "Hj. Fatimah Zahra",
+        userRole: "Sekretaris",
+        initials: "FZ",
+        message: "Dana sudah ditransfer ke rekening CV. Suara Prima Audio. Mohon konfirmasi penerimaan.",
+        timestamp: "2026-01-13T09:20:00Z",
+      },
+    ],
     createdAt: "2026-01-10T09:00:00Z",
     updatedAt: "2026-01-13T09:15:00Z",
   },
@@ -241,7 +358,7 @@ export const mockProposals: Proposal[] = [
         approver: "dr. Hasan Basri",
         role: "Ketua Majelis Kesehatan",
         action: "approved",
-        comment: "Renovasi sangat diperlukan",
+        comment: "Renovasi sangat diperlukan untuk kenyamanan pasien dan petugas.",
         timestamp: "2026-01-06T11:00:00Z",
       },
       {
@@ -249,7 +366,7 @@ export const mockProposals: Proposal[] = [
         approver: "Hj. Fatimah Zahra",
         role: "Sekretaris",
         action: "approved",
-        comment: "Dana dicairkan",
+        comment: "Dana dicairkan. Pastikan LPJ dilengkapi dalam 14 hari.",
         timestamp: "2026-01-07T10:00:00Z",
       },
     ],
@@ -263,8 +380,46 @@ export const mockProposals: Proposal[] = [
       { id: "AL014", action: "accounted", userId: "U003", userName: "dr. Aminah Sari", userRole: "PIC Majelis", timestamp: "2026-01-15T09:00:00Z", note: "LPJ diunggah" },
       { id: "AL015", action: "closed", userId: "U007", userName: "Hj. Fatimah Zahra", userRole: "Sekretaris", timestamp: "2026-01-20T16:00:00Z", note: "Diverifikasi dan ditutup" },
     ],
-    attachments: ["proposal_renovasi.pdf"],
+    attachments: [
+      {
+        id: "ATT006",
+        name: "proposal_renovasi.pdf",
+        type: "proposal",
+        url: "proposal_renovasi.pdf",
+        uploadedBy: "dr. Aminah Sari",
+        uploadedAt: "2026-01-05T08:00:00Z",
+        sizeKb: 187,
+      },
+      {
+        id: "ATT007",
+        name: "nota_cat_avian.jpg",
+        type: "invoice",
+        url: "nota_cat_avian.jpg",
+        uploadedBy: "dr. Aminah Sari",
+        uploadedAt: "2026-01-15T09:00:00Z",
+        sizeKb: 542,
+      },
+      {
+        id: "ATT008",
+        name: "nota_jasa_tukang.jpg",
+        type: "invoice",
+        url: "nota_jasa_tukang.jpg",
+        uploadedBy: "dr. Aminah Sari",
+        uploadedAt: "2026-01-15T09:02:00Z",
+        sizeKb: 488,
+      },
+      {
+        id: "ATT009",
+        name: "foto_hasil_renovasi.jpg",
+        type: "photo",
+        url: "foto_hasil_renovasi.jpg",
+        uploadedBy: "dr. Aminah Sari",
+        uploadedAt: "2026-01-15T09:05:00Z",
+        sizeKb: 1240,
+      },
+    ],
     lpjAttachments: ["nota_cat.jpg", "nota_tukang.jpg", "foto_hasil.jpg"],
+    comments: [],
     createdAt: "2026-01-05T08:00:00Z",
     updatedAt: "2026-01-20T16:00:00Z",
   },
@@ -292,7 +447,7 @@ export const mockProposals: Proposal[] = [
         approver: "Prof. Dr. Hamzah Ali",
         role: "Ketua Majelis Pendidikan",
         action: "approved",
-        comment: "Sangat mendukung literasi siswa",
+        comment: "Sangat mendukung literasi siswa. Daftar buku sudah sesuai kurikulum.",
         timestamp: "2026-01-19T13:00:00Z",
       },
       {
@@ -300,7 +455,7 @@ export const mockProposals: Proposal[] = [
         approver: "H. Abdul Malik",
         role: "Ketua PRM",
         action: "approved",
-        comment: "Disetujui",
+        comment: "Disetujui. Segera cairkan.",
         timestamp: "2026-01-20T09:00:00Z",
       },
     ],
@@ -310,7 +465,27 @@ export const mockProposals: Proposal[] = [
       { id: "AL018", action: "approved_ketua", userId: "U005", userName: "Prof. Dr. Hamzah Ali", userRole: "Ketua Majelis", timestamp: "2026-01-19T13:00:00Z" },
       { id: "AL019", action: "approved_prm", userId: "U006", userName: "H. Abdul Malik", userRole: "Ketua PRM", timestamp: "2026-01-20T09:00:00Z" },
     ],
-    attachments: ["daftar_buku.pdf"],
+    attachments: [
+      {
+        id: "ATT010",
+        name: "daftar_buku_perpustakaan.pdf",
+        type: "proposal",
+        url: "daftar_buku_perpustakaan.pdf",
+        uploadedBy: "Ustadz Yusuf Ibrahim",
+        uploadedAt: "2026-01-18T07:30:00Z",
+        sizeKb: 420,
+      },
+      {
+        id: "ATT011",
+        name: "penawaran_bina_pustaka.pdf",
+        type: "quotation",
+        url: "penawaran_bina_pustaka.pdf",
+        uploadedBy: "Ustadz Yusuf Ibrahim",
+        uploadedAt: "2026-01-18T07:35:00Z",
+        sizeKb: 210,
+      },
+    ],
+    comments: [],
     createdAt: "2026-01-18T07:30:00Z",
     updatedAt: "2026-01-20T09:00:00Z",
   },
@@ -337,7 +512,7 @@ export const mockProposals: Proposal[] = [
         approver: "Drs. Sukarno Hadi",
         role: "Ketua Majelis Ekonomi",
         action: "approved",
-        comment: "Disetujui untuk meningkatkan fasilitas rapat",
+        comment: "Disetujui untuk meningkatkan fasilitas rapat. Harga sudah sesuai referensi pasar.",
         timestamp: "2026-01-21T09:30:00Z",
       },
     ],
@@ -346,7 +521,55 @@ export const mockProposals: Proposal[] = [
       { id: "AL021", action: "submitted", userId: "U004", userName: "Ir. Bambang Sutrisno", userRole: "PIC Majelis", timestamp: "2026-01-20T08:30:00Z" },
       { id: "AL022", action: "approved_ketua", userId: "U005", userName: "Drs. Sukarno Hadi", userRole: "Ketua Majelis", timestamp: "2026-01-21T09:30:00Z" },
     ],
-    attachments: ["proposal_furniture.pdf", "katalog_kursi.pdf"],
+    attachments: [
+      {
+        id: "ATT012",
+        name: "proposal_furniture.pdf",
+        type: "proposal",
+        url: "proposal_furniture.pdf",
+        uploadedBy: "Ir. Bambang Sutrisno",
+        uploadedAt: "2026-01-20T08:00:00Z",
+        sizeKb: 198,
+      },
+      {
+        id: "ATT013",
+        name: "katalog_kursi_berkah.pdf",
+        type: "quotation",
+        url: "katalog_kursi_berkah.pdf",
+        uploadedBy: "Ir. Bambang Sutrisno",
+        uploadedAt: "2026-01-20T08:05:00Z",
+        sizeKb: 856,
+      },
+      {
+        id: "ATT014",
+        name: "penawaran_kursi_indo.pdf",
+        type: "quotation",
+        url: "penawaran_kursi_indo.pdf",
+        uploadedBy: "Ir. Bambang Sutrisno",
+        uploadedAt: "2026-01-20T08:10:00Z",
+        sizeKb: 634,
+      },
+    ],
+    comments: [
+      {
+        id: "C004",
+        userId: "U006",
+        userName: "H. Abdul Malik",
+        userRole: "Ketua PRM",
+        initials: "AM",
+        message: "Apakah sudah ada perbandingan harga minimal 3 vendor?",
+        timestamp: "2026-01-21T11:00:00Z",
+      },
+      {
+        id: "C005",
+        userId: "U004",
+        userName: "Ir. Bambang Sutrisno",
+        userRole: "PIC Majelis",
+        initials: "BS",
+        message: "Baru ada 2 vendor Pak, vendor ketiga masih mengirimkan penawaran.",
+        timestamp: "2026-01-21T13:00:00Z",
+      },
+    ],
     createdAt: "2026-01-20T08:00:00Z",
     updatedAt: "2026-01-21T09:30:00Z",
   },
@@ -374,7 +597,7 @@ export const mockProposals: Proposal[] = [
         approver: "Ustadz Fahmi Ramadhan",
         role: "Ketua Majelis Pemuda",
         action: "approved",
-        comment: "Mendukung kegiatan olahraga pemuda",
+        comment: "Mendukung kegiatan olahraga pemuda. Harga wajar.",
         timestamp: "2026-01-09T10:00:00Z",
       },
       {
@@ -382,7 +605,7 @@ export const mockProposals: Proposal[] = [
         approver: "Hj. Fatimah Zahra",
         role: "Sekretaris",
         action: "approved",
-        comment: "Dana dicairkan",
+        comment: "Dana dicairkan. Pembelian dapat dilakukan.",
         timestamp: "2026-01-10T11:00:00Z",
       },
     ],
@@ -394,8 +617,36 @@ export const mockProposals: Proposal[] = [
       { id: "AL027", action: "funded", userId: "U007", userName: "Hj. Fatimah Zahra", userRole: "Sekretaris", timestamp: "2026-01-10T11:00:00Z" },
       { id: "AL028", action: "purchased", userId: "U005", userName: "Muhammad Rizki", userRole: "PIC Majelis", timestamp: "2026-01-22T14:00:00Z" },
     ],
-    attachments: ["proposal_olahraga.pdf"],
-    lpjAttachments: ["nota_bola.jpg", "nota_net.jpg"],
+    attachments: [
+      {
+        id: "ATT015",
+        name: "proposal_olahraga.pdf",
+        type: "proposal",
+        url: "proposal_olahraga.pdf",
+        uploadedBy: "Muhammad Rizki",
+        uploadedAt: "2026-01-08T09:00:00Z",
+        sizeKb: 155,
+      },
+      {
+        id: "ATT016",
+        name: "nota_bola_futsal.jpg",
+        type: "invoice",
+        url: "nota_bola_futsal.jpg",
+        uploadedBy: "Muhammad Rizki",
+        uploadedAt: "2026-01-22T14:00:00Z",
+        sizeKb: 398,
+      },
+      {
+        id: "ATT017",
+        name: "nota_matras.jpg",
+        type: "invoice",
+        url: "nota_matras.jpg",
+        uploadedBy: "Muhammad Rizki",
+        uploadedAt: "2026-01-22T14:02:00Z",
+        sizeKb: 421,
+      },
+    ],
+    comments: [],
     createdAt: "2026-01-08T09:00:00Z",
     updatedAt: "2026-01-22T14:00:00Z",
   },
@@ -438,7 +689,28 @@ export const mockProposals: Proposal[] = [
         note: "Mohon lampirkan penawaran harga dari minimal 2 vendor.",
       },
     ],
-    attachments: ["draft_proposal_seragam.pdf"],
+    attachments: [
+      {
+        id: "ATT018",
+        name: "draft_proposal_seragam.pdf",
+        type: "proposal",
+        url: "draft_proposal_seragam.pdf",
+        uploadedBy: "Siti Nurhaliza",
+        uploadedAt: "2026-02-01T09:00:00Z",
+        sizeKb: 118,
+      },
+    ],
+    comments: [
+      {
+        id: "C006",
+        userId: "U005",
+        userName: "Dr. Muhammad Ridwan",
+        userRole: "Ketua Majelis",
+        initials: "MR",
+        message: "Harga kaus terlalu mahal, coba vendor lain. Lampirkan minimal 2 penawaran.",
+        timestamp: "2026-02-02T10:35:00Z",
+      },
+    ],
     createdAt: "2026-02-01T09:00:00Z",
     updatedAt: "2026-02-02T10:30:00Z",
   },
@@ -483,7 +755,28 @@ export const mockProposals: Proposal[] = [
         note: "Anggaran renovasi tahun ini sudah dialokasikan ke proyek lain.",
       },
     ],
-    attachments: ["proposal_renovasi_mushola.pdf"],
+    attachments: [
+      {
+        id: "ATT019",
+        name: "proposal_renovasi_mushola.pdf",
+        type: "proposal",
+        url: "proposal_renovasi_mushola.pdf",
+        uploadedBy: "Ahmad Fauzi",
+        uploadedAt: "2026-01-25T08:00:00Z",
+        sizeKb: 280,
+      },
+    ],
+    comments: [
+      {
+        id: "C007",
+        userId: "U006",
+        userName: "H. Abdul Malik",
+        userRole: "Ketua PRM",
+        initials: "AM",
+        message: "Anggaran renovasi tahun ini sudah habis dialokasikan. Silakan ajukan ulang pada periode Q3 2026.",
+        timestamp: "2026-01-27T14:05:00Z",
+      },
+    ],
     createdAt: "2026-01-25T08:00:00Z",
     updatedAt: "2026-01-27T14:00:00Z",
   },

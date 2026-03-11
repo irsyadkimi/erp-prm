@@ -8,6 +8,14 @@
   margin-bottom: var(--space-6);
 }
 
+.headerTop {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+}
+
 .title {
   font: var(--font-heading);
   color: var(--color-neutral-12);
@@ -17,6 +25,60 @@
 .subtitle {
   font-size: var(--font-size-2);
   color: var(--color-neutral-11);
+}
+
+.headerActions {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.exportBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-neutral-3);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-12);
+  cursor: pointer;
+  transition: all 150ms var(--ease);
+}
+
+.exportBtn:hover {
+  background: var(--color-neutral-4);
+}
+
+.exportBtn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.addBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-accent-9);
+  border: none;
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-1);
+  color: var(--color-accent-contrast);
+  cursor: pointer;
+  transition: background 150ms var(--ease);
+  font-weight: 500;
+}
+
+.addBtn:hover {
+  background: var(--color-accent-10);
+}
+
+.addBtn svg {
+  width: 14px;
+  height: 14px;
 }
 
 .tabs {
@@ -47,6 +109,44 @@
   border-bottom-color: var(--color-accent-9);
 }
 
+.filterBar {
+  display: flex;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+  flex-wrap: wrap;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 200px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-3);
+  background: var(--color-neutral-1);
+  color: var(--color-neutral-12);
+  font-size: var(--font-size-1);
+}
+
+.searchInput:focus {
+  outline: 2px solid var(--color-accent-8);
+  outline-offset: -1px;
+}
+
+.filterSelect {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-3);
+  background: var(--color-neutral-1);
+  color: var(--color-neutral-12);
+  font-size: var(--font-size-1);
+  min-width: 160px;
+}
+
+.filterSelect:focus {
+  outline: 2px solid var(--color-accent-8);
+  outline-offset: -1px;
+}
+
 .section {
   background: var(--color-neutral-2);
   border: 1px solid var(--color-neutral-6);
@@ -68,9 +168,17 @@
   color: var(--color-neutral-12);
 }
 
+.resultCount {
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-11);
+  background: var(--color-neutral-3);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-round);
+}
+
 .statsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: var(--space-4);
   margin-bottom: var(--space-5);
 }
@@ -80,6 +188,11 @@
   border: 1px solid var(--color-accent-6);
   border-radius: var(--radius-4);
   padding: var(--space-4);
+}
+
+.statCardWarning {
+  background: linear-gradient(135deg, var(--amber-3) 0%, var(--amber-2) 100%);
+  border-color: var(--amber-6);
 }
 
 .statLabel {
@@ -110,19 +223,21 @@
 }
 
 .table th {
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   text-align: left;
   font-size: var(--font-size-1);
   font-weight: 600;
   color: var(--color-neutral-12);
   border-bottom: 1px solid var(--color-neutral-6);
+  white-space: nowrap;
 }
 
 .table td {
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   border-bottom: 1px solid var(--color-neutral-5);
   font-size: var(--font-size-1);
   color: var(--color-neutral-11);
+  vertical-align: middle;
 }
 
 .table tbody tr {
@@ -133,11 +248,42 @@
   background: var(--color-neutral-3);
 }
 
-.assetName {
-  font-weight: 500;
-  color: var(--color-neutral-12);
+.thWithIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
 }
 
+.assetCode {
+  font-family: monospace;
+  font-size: var(--font-size-1);
+  color: var(--color-accent-11) !important;
+  font-weight: 600;
+}
+
+.assetName {
+  font-weight: 500;
+  color: var(--color-neutral-12) !important;
+  max-width: 200px;
+}
+
+.valueCell {
+  font-weight: 600;
+  color: var(--color-neutral-12) !important;
+}
+
+.categoryTag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  background: var(--color-neutral-3);
+  border-radius: var(--radius-2);
+  font-size: var(--font-size-0);
+  white-space: nowrap;
+}
+
+.statusBadge,
 .conditionBadge {
   display: inline-flex;
   align-items: center;
@@ -146,23 +292,43 @@
   border-radius: var(--radius-round);
   font-size: var(--font-size-0);
   font-weight: 500;
+  white-space: nowrap;
 }
 
-.conditionBadge.good {
+/* Status colors */
+.statusAktif {
   background: var(--color-success-3);
   color: var(--color-success-11);
 }
 
-.conditionBadge.minor {
+.statusPerbaikan {
   background: var(--amber-3);
   color: var(--amber-11);
 }
 
-.conditionBadge.major {
+.statusDihapus {
+  background: var(--color-neutral-3);
+  color: var(--color-neutral-11);
+  text-decoration: line-through;
+}
+
+/* Condition colors */
+.conditionGood {
+  background: var(--color-success-3);
+  color: var(--color-success-11);
+}
+
+.conditionMinor {
+  background: var(--amber-3);
+  color: var(--amber-11);
+}
+
+.conditionMajor {
   background: var(--color-error-3);
   color: var(--color-error-11);
 }
 
+/* Budget tab */
 .budgetCard {
   background: var(--color-neutral-1);
   border: 1px solid var(--color-neutral-6);
@@ -271,4 +437,9 @@
   font-weight: 600;
   color: var(--color-neutral-12);
   margin-bottom: var(--space-2);
+}
+
+.emptySubtitle {
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-11);
 }

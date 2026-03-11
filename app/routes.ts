@@ -10,4 +10,5 @@ export default [
   route("disbursement", "routes/disbursement.tsx"),
   route("budget", "routes/budget.tsx"),
   route("aset", "routes/aset.tsx"),
+  route("vendor", "routes/vendor.tsx"),
 ] satisfies RouteConfig;

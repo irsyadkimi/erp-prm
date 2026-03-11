@@ -9,6 +9,7 @@ import {
   Shield,
   LogOut,
   User,
+  Truck,
 } from "lucide-react";
 import {
   Sidebar,
@@ -61,6 +62,7 @@ const ALL_MENU_ITEMS: MenuItem[] = [
   },
   { icon: PieChart, label: "Budget", href: "/budget" },
   { icon: Package, label: "Aset", href: "/aset" },
+  { icon: Truck, label: "Vendor", href: "/vendor" },
   {
     icon: Shield,
     label: "Admin",
