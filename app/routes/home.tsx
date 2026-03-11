@@ -48,6 +48,13 @@ export default function Home() {
     }).format(amount);
   };
 
+  const formatYAxis = (value: number) => {
+    if (value >= 1_000_000_000) return `${(value / 1_000_000_000).toFixed(1)}M`;
+    if (value >= 1_000_000) return `${(value / 1_000_000).toFixed(0)}jt`;
+    if (value >= 1_000) return `${(value / 1_000).toFixed(0)}rb`;
+    return `${value}`;
+  };
+
   return (
     <AppLayout>
       <div className={styles.container}>
@@ -153,7 +160,7 @@ export default function Home() {
               <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-neutral-6)" />
                 <XAxis dataKey="name" stroke="var(--color-neutral-11)" />
-                <YAxis stroke="var(--color-neutral-11)" />
+                <YAxis stroke="var(--color-neutral-11)" tickFormatter={formatYAxis} width={60} />
                 <Tooltip
                   contentStyle={{
                     background: "var(--color-neutral-2)",
