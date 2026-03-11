@@ -1,0 +1,398 @@
+.container {
+  padding: var(--space-6);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: var(--space-6);
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-accent-11);
+  font-size: var(--font-size-1);
+  margin-bottom: var(--space-3);
+  transition: color 150ms var(--ease);
+}
+
+.backLink:hover {
+  color: var(--color-accent-9);
+}
+
+.backLink svg {
+  width: 18px;
+  height: 18px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+
+.title {
+  font: var(--font-heading);
+  color: var(--color-neutral-12);
+  flex: 1;
+}
+
+.meta {
+  display: flex;
+  gap: var(--space-4);
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-11);
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-6);
+}
+
+@media (max-width: 480px) {
+  .contentGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.section {
+  background: var(--color-neutral-2);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-4);
+  padding: var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-3);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--color-neutral-6);
+}
+
+.infoGrid {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.infoItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.infoLabel {
+  font-size: var(--font-size-0);
+  font-weight: 500;
+  color: var(--color-neutral-11);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.infoValue {
+  font-size: var(--font-size-2);
+  color: var(--color-neutral-12);
+}
+
+.description {
+  font-size: var(--font-size-1);
+  line-height: 1.6;
+  color: var(--color-neutral-11);
+}
+
+.itemsTable {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.itemsTable th {
+  padding: var(--space-3);
+  text-align: left;
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+  background: var(--color-neutral-3);
+  border-bottom: 1px solid var(--color-neutral-6);
+}
+
+.itemsTable td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-neutral-5);
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-11);
+}
+
+.itemsTable tfoot td {
+  font-weight: 600;
+  color: var(--color-neutral-12);
+  background: var(--color-accent-2);
+}
+
+.totalAmount {
+  color: var(--color-accent-11);
+  font-size: var(--font-size-3);
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.timelineItem {
+  display: flex;
+  gap: var(--space-3);
+  position: relative;
+}
+
+.timelineItem:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 40px;
+  bottom: -16px;
+  width: 2px;
+  background: var(--color-neutral-6);
+}
+
+.timelineDot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--color-success-3);
+  border: 2px solid var(--color-success-9);
+}
+
+.timelineDot svg {
+  width: 16px;
+  height: 16px;
+  color: var(--color-success-9);
+}
+
+.timelineContent {
+  flex: 1;
+  padding-bottom: var(--space-3);
+}
+
+.timelineHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-2);
+}
+
+.timelineRole {
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+}
+
+.timelineDate {
+  font-size: var(--font-size-0);
+  color: var(--color-neutral-11);
+}
+
+.timelineName {
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-11);
+  margin-bottom: var(--space-2);
+}
+
+.timelineComment {
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-11);
+  padding: var(--space-3);
+  background: var(--color-neutral-3);
+  border-radius: var(--radius-3);
+  border-left: 3px solid var(--color-success-9);
+}
+
+.approvalBox {
+  background: var(--color-accent-2);
+  border: 1px solid var(--color-accent-6);
+  border-radius: var(--radius-4);
+  padding: var(--space-5);
+}
+
+.approvalTitle {
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+  margin-bottom: var(--space-4);
+}
+
+.commentBox {
+  margin-bottom: var(--space-4);
+}
+
+.commentLabel {
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  color: var(--color-neutral-12);
+  margin-bottom: var(--space-2);
+  display: block;
+}
+
+.commentTextarea {
+  width: 100%;
+  min-height: 100px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-1);
+  background: var(--color-neutral-1);
+  color: var(--color-neutral-12);
+  resize: vertical;
+}
+
+.commentTextarea:focus {
+  outline: none;
+  border-color: var(--color-accent-7);
+  box-shadow: 0 0 0 3px var(--color-accent-3);
+}
+
+.approvalActions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.approvalButton {
+  flex: 1;
+  padding: var(--space-3);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  transition: all 150ms var(--ease);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
+.approvalButton svg {
+  width: 18px;
+  height: 18px;
+}
+
+.approveButton {
+  background: var(--color-success-9);
+  color: var(--color-success-contrast);
+}
+
+.approveButton:hover {
+  background: var(--color-success-10);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
+}
+
+.rejectButton {
+  background: var(--color-error-9);
+  color: var(--color-error-contrast);
+}
+
+.rejectButton:hover {
+  background: var(--color-error-10);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
+}
+
+.revisionButton {
+  background: var(--orange-9);
+  color: var(--orange-contrast);
+}
+
+.revisionButton:hover {
+  background: var(--orange-10);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
+}
+
+.lpjUpload {
+  background: var(--violet-2);
+  border: 1px solid var(--violet-6);
+  border-radius: var(--radius-4);
+  padding: var(--space-5);
+}
+
+.lpjTitle {
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+  margin-bottom: var(--space-3);
+}
+
+.lpjDescription {
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-11);
+  margin-bottom: var(--space-4);
+}
+
+.fileUploadArea {
+  border: 2px dashed var(--color-neutral-6);
+  border-radius: var(--radius-3);
+  padding: var(--space-5);
+  text-align: center;
+  background: var(--color-neutral-1);
+  margin-bottom: var(--space-4);
+  transition: all 150ms var(--ease);
+}
+
+.fileUploadArea:hover {
+  border-color: var(--color-accent-7);
+  background: var(--color-accent-2);
+}
+
+.uploadButton {
+  padding: var(--space-3) var(--space-5);
+  background: var(--violet-9);
+  color: var(--violet-contrast);
+  border-radius: var(--radius-3);
+  font-weight: 500;
+  transition: all 150ms var(--ease);
+}
+
+.uploadButton:hover {
+  background: var(--violet-10);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
+}
+
+.attachmentList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.attachmentItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-neutral-3);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-1);
+  color: var(--color-neutral-11);
+}
+
+.attachmentItem svg {
+  width: 18px;
+  height: 18px;
+  color: var(--color-accent-9);
+}
+
+.emptyTimeline {
+  text-align: center;
+  padding: var(--space-6);
+  color: var(--color-neutral-11);
+}

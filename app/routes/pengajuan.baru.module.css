@@ -1,0 +1,249 @@
+.container {
+  padding: var(--space-6);
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: var(--space-6);
+}
+
+.title {
+  font: var(--font-heading);
+  color: var(--color-neutral-12);
+  margin-bottom: var(--space-2);
+}
+
+.subtitle {
+  font-size: var(--font-size-2);
+  color: var(--color-neutral-11);
+}
+
+.form {
+  background: var(--color-neutral-2);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-4);
+  padding: var(--space-6);
+}
+
+.section {
+  margin-bottom: var(--space-6);
+}
+
+.sectionTitle {
+  font-size: var(--font-size-3);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+  margin-bottom: var(--space-4);
+  padding-bottom: var(--space-3);
+  border-bottom: 2px solid var(--color-neutral-6);
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+@media (max-width: 480px) {
+  .formGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.formGroup.fullWidth {
+  grid-column: 1 / -1;
+}
+
+.label {
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  color: var(--color-neutral-12);
+}
+
+.required {
+  color: var(--color-error-9);
+}
+
+.input,
+.textarea,
+.select {
+  padding: var(--space-3);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-1);
+  background: var(--color-neutral-1);
+  color: var(--color-neutral-12);
+  transition: all 150ms var(--ease);
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: none;
+  border-color: var(--color-accent-7);
+  box-shadow: 0 0 0 3px var(--color-accent-3);
+}
+
+.textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.itemsTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--space-4);
+}
+
+.itemsTable th {
+  padding: var(--space-3);
+  text-align: left;
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+  background: var(--color-neutral-3);
+  border-bottom: 1px solid var(--color-neutral-6);
+}
+
+.itemsTable td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-neutral-5);
+}
+
+.itemInput {
+  width: 100%;
+  padding: var(--space-2);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-2);
+  font-size: var(--font-size-1);
+  background: var(--color-neutral-1);
+  color: var(--color-neutral-12);
+}
+
+.itemInput:focus {
+  outline: none;
+  border-color: var(--color-accent-7);
+}
+
+.removeButton {
+  padding: var(--space-2);
+  background: var(--color-error-3);
+  color: var(--color-error-11);
+  border-radius: var(--radius-2);
+  font-size: var(--font-size-0);
+  font-weight: 500;
+  transition: all 150ms var(--ease);
+}
+
+.removeButton:hover {
+  background: var(--color-error-4);
+}
+
+.addItemButton {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-neutral-3);
+  color: var(--color-neutral-12);
+  border-radius: var(--radius-3);
+  font-weight: 500;
+  transition: all 150ms var(--ease);
+}
+
+.addItemButton:hover {
+  background: var(--color-neutral-4);
+}
+
+.addItemButton svg {
+  width: 18px;
+  height: 18px;
+}
+
+.totalSection {
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--space-4);
+  background: var(--color-accent-2);
+  border-radius: var(--radius-3);
+  margin-top: var(--space-4);
+}
+
+.totalLabel {
+  font-size: var(--font-size-2);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+  margin-right: var(--space-3);
+}
+
+.totalAmount {
+  font-size: var(--font-size-3);
+  font-weight: 700;
+  color: var(--color-accent-11);
+}
+
+.fileUpload {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.fileInput {
+  padding: var(--space-3);
+  border: 2px dashed var(--color-neutral-6);
+  border-radius: var(--radius-3);
+  background: var(--color-neutral-1);
+  cursor: pointer;
+  transition: all 150ms var(--ease);
+}
+
+.fileInput:hover {
+  border-color: var(--color-accent-7);
+  background: var(--color-accent-2);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-3);
+  justify-content: flex-end;
+  margin-top: var(--space-6);
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-neutral-6);
+}
+
+.button {
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  transition: all 150ms var(--ease);
+  text-decoration: none;
+  display: inline-block;
+}
+
+.cancelButton {
+  background: var(--color-neutral-3);
+  color: var(--color-neutral-12);
+}
+
+.cancelButton:hover {
+  background: var(--color-neutral-4);
+}
+
+.submitButton {
+  background: var(--color-accent-9);
+  color: var(--color-accent-contrast);
+}
+
+.submitButton:hover {
+  background: var(--color-accent-10);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-2);
+}
