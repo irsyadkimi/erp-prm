@@ -493,3 +493,264 @@
   font-size: var(--font-size-3);
   line-height: 1;
 }
+
+/* Request number */
+.titleBlock {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.requestNumber {
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  color: var(--color-accent-11);
+  font-family: var(--font-code);
+  letter-spacing: 0.5px;
+}
+
+/* Status final / locked badges */
+.terminalBadge,
+.lockedBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-0);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-round);
+}
+
+.terminalBadge {
+  background: var(--color-error-3);
+  color: var(--color-error-11);
+}
+
+.lockedBadge {
+  background: var(--color-neutral-3);
+  color: var(--color-neutral-11);
+}
+
+/* Revision and rejected banners */
+.revisionBanner,
+.rejectedBanner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-3);
+  margin-top: var(--space-4);
+  font-size: var(--font-size-1);
+}
+
+.revisionBanner {
+  background: var(--amber-2);
+  border: 1px solid var(--amber-6);
+  color: var(--amber-11);
+}
+
+.revisionIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--amber-9);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rejectedBanner {
+  background: var(--color-error-2);
+  border: 1px solid var(--color-error-6);
+  color: var(--color-error-11);
+}
+
+.rejectedIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--color-error-9);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.rejectedBanner p,
+.revisionBanner p {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-1);
+  line-height: 1.5;
+}
+
+.newRequestLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-accent-9);
+  color: var(--color-accent-contrast);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 150ms var(--ease);
+}
+
+.newRequestLink:hover {
+  background: var(--color-accent-10);
+}
+
+/* Approved amount value */
+.approvedAmountValue {
+  color: var(--color-success-11);
+  font-weight: 600;
+}
+
+/* Invoice input in LPJ section */
+.invoiceRow {
+  margin-bottom: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.invoiceLabel {
+  font-size: var(--font-size-1);
+  font-weight: 500;
+  color: var(--color-neutral-12);
+}
+
+.invoiceInput {
+  padding: var(--space-3);
+  border: 1px solid var(--color-neutral-6);
+  border-radius: var(--radius-3);
+  font-size: var(--font-size-2);
+  background: var(--color-neutral-1);
+  color: var(--color-neutral-12);
+  max-width: 300px;
+}
+
+.invoiceInput:focus {
+  outline: none;
+  border-color: var(--color-accent-7);
+  box-shadow: 0 0 0 3px var(--color-accent-3);
+}
+
+.invoiceInputError {
+  border-color: var(--color-error-7);
+}
+
+.invoiceErrorMsg {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-1);
+  color: var(--color-error-11);
+  background: var(--color-error-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-2);
+  max-width: 400px;
+}
+
+/* Timeline dot variants */
+.timelineDotApproved {
+  background: var(--color-success-3);
+  border-color: var(--color-success-9);
+}
+
+.timelineDotApproved svg {
+  color: var(--color-success-9);
+}
+
+.timelineDotRejected {
+  background: var(--color-error-3);
+  border: 2px solid var(--color-error-9);
+}
+
+.timelineDotRejected svg {
+  color: var(--color-error-9);
+}
+
+.timelineDotRevision {
+  background: var(--amber-3);
+  border: 2px solid var(--amber-9);
+}
+
+.timelineDotRevision svg {
+  color: var(--amber-9);
+}
+
+/* Revision note below action buttons */
+.revisionNote {
+  font-size: var(--font-size-0);
+  color: var(--color-neutral-11);
+  margin-top: var(--space-3);
+  font-style: italic;
+}
+
+/* Audit Log */
+.auditLog {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  position: relative;
+}
+
+.auditItem {
+  display: flex;
+  gap: var(--space-3);
+  position: relative;
+}
+
+.auditItem:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 11px;
+  top: 24px;
+  bottom: -12px;
+  width: 1px;
+  background: var(--color-neutral-5);
+}
+
+.auditDot {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--color-neutral-3);
+  border: 1px solid var(--color-neutral-6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--color-neutral-10);
+}
+
+.auditContent {
+  flex: 1;
+  padding-bottom: var(--space-3);
+}
+
+.auditAction {
+  font-size: var(--font-size-1);
+  font-weight: 600;
+  color: var(--color-neutral-12);
+}
+
+.auditMeta {
+  font-size: var(--font-size-0);
+  color: var(--color-neutral-10);
+  margin-top: 2px;
+}
+
+.auditTime {
+  font-size: var(--font-size-0);
+  color: var(--color-neutral-9);
+  margin-top: 2px;
+}
+
+.auditNote {
+  font-size: var(--font-size-0);
+  color: var(--color-neutral-11);
+  background: var(--color-neutral-3);
+  border-radius: var(--radius-2);
+  padding: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+  border-left: 2px solid var(--color-neutral-7);
+}

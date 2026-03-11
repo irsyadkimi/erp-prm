@@ -1,18 +1,16 @@
 import React from "react";
 import type { Route } from "./+types/pengajuan.baru";
 import { Link, useNavigate } from "react-router";
-import { Plus, Trash2 } from "lucide-react";
+import { Plus, Trash2, Info } from "lucide-react";
 import { AppLayout } from "~/components/app-layout";
 import { toast } from "~/hooks/use-toast";
+import { generateRequestNumber, mockProposals } from "~/data/proposals";
 import styles from "./pengajuan.baru.module.css";
 
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Pengajuan Baru - Majelis-ERP" },
-    {
-      name: "description",
-      content: "Buat pengajuan dana baru",
-    },
+    { name: "description", content: "Buat pengajuan dana baru" },
   ];
 }
 
@@ -23,103 +21,122 @@ type Item = {
   unitPrice: number;
 };
 
+/** Generate the next request number based on existing mock data */
+function nextRequestNumber(): string {
+  const year = new Date().getFullYear();
+  const max = mockProposals
+    .map((p) => {
+      const parts = p.requestNumber.split("-");
+      return parts.length === 3 ? parseInt(parts[2], 10) : 0;
+    })
+    .reduce((a, b) => Math.max(a, b), 0);
+  return generateRequestNumber(year, max + 1);
+}
+
+const MAJELIS_LIST = [
+  "Majelis Pendidikan Dasar dan Menengah",
+  "Majelis Tabligh",
+  "Majelis Kesehatan",
+  "Majelis Ekonomi",
+  "Majelis Pemuda",
+  "Majelis Sosial",
+];
+
+const CATEGORY_LIST = [
+  "Peralatan Kantor",
+  "Perlengkapan Dakwah",
+  "Renovasi",
+  "Buku dan Literatur",
+  "Furniture",
+  "Peralatan Olahraga",
+  "Lainnya",
+];
+
 export default function PengajuanBaru() {
   const navigate = useNavigate();
+  const requestNumber = React.useMemo(() => nextRequestNumber(), []);
+
   const [title, setTitle] = React.useState("");
   const [majelis, setMajelis] = React.useState("");
   const [category, setCategory] = React.useState("");
   const [description, setDescription] = React.useState("");
   const [items, setItems] = React.useState<Item[]>([{ id: "1", name: "", quantity: 1, unitPrice: 0 }]);
 
-  const majelisList = [
-    "Majelis Pendidikan Dasar dan Menengah",
-    "Majelis Tabligh",
-    "Majelis Kesehatan",
-    "Majelis Ekonomi",
-    "Majelis Pemuda",
-    "Majelis Sosial",
-  ];
-
-  const categoryList = [
-    "Peralatan Kantor",
-    "Perlengkapan Dakwah",
-    "Renovasi",
-    "Buku dan Literatur",
-    "Furniture",
-    "Peralatan Olahraga",
-    "Lainnya",
-  ];
-
   const addItem = () => {
-    const newItem: Item = {
-      id: Date.now().toString(),
-      name: "",
-      quantity: 1,
-      unitPrice: 0,
-    };
-    setItems([...items, newItem]);
+    setItems((prev) => [
+      ...prev,
+      { id: Date.now().toString(), name: "", quantity: 1, unitPrice: 0 },
+    ]);
   };
 
   const removeItem = (id: string) => {
-    if (items.length > 1) {
-      setItems(items.filter((item) => item.id !== id));
-    }
+    if (items.length > 1) setItems((prev) => prev.filter((item) => item.id !== id));
   };
 
   const updateItem = (id: string, field: keyof Item, value: string | number) => {
-    setItems(items.map((item) => (item.id === id ? { ...item, [field]: value } : item)));
+    setItems((prev) => prev.map((item) => (item.id === id ? { ...item, [field]: value } : item)));
   };
 
-  const calculateTotal = () => {
-    return items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+  const calculateTotal = () =>
+    items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
+
+  const formatCurrency = (amount: number) =>
+    new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(amount);
+
+  const validate = () => {
+    if (!title || !majelis || !category || !description) {
+      toast({ title: "Error", description: "Mohon lengkapi semua field yang wajib diisi", variant: "destructive" });
+      return false;
+    }
+    if (items.some((item) => !item.name || item.quantity <= 0 || item.unitPrice <= 0)) {
+      toast({ title: "Error", description: "Mohon lengkapi semua item dengan benar", variant: "destructive" });
+      return false;
+    }
+    return true;
   };
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-    }).format(amount);
+  const handleSaveDraft = () => {
+    if (!title) {
+      toast({ title: "Error", description: "Mohon isi judul pengajuan untuk menyimpan draft", variant: "destructive" });
+      return;
+    }
+    toast({ title: "Draft Disimpan", description: `Pengajuan ${requestNumber} disimpan sebagai draft. Anda bisa melanjutkan nanti.` });
+    setTimeout(() => navigate("/pengajuan"), 1500);
   };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!title || !majelis || !category || !description) {
-      toast({
-        title: "Error",
-        description: "Mohon lengkapi semua field yang wajib diisi",
-        variant: "destructive",
-      });
-      return;
-    }
-
-    const hasEmptyItems = items.some((item) => !item.name || item.quantity <= 0 || item.unitPrice <= 0);
-    if (hasEmptyItems) {
-      toast({
-        title: "Error",
-        description: "Mohon lengkapi semua item dengan benar",
-        variant: "destructive",
-      });
-      return;
-    }
+    if (!validate()) return;
 
     toast({
-      title: "Berhasil",
-      description: "Pengajuan berhasil dibuat dan menunggu persetujuan",
+      title: "Pengajuan Diajukan",
+      description: `${requestNumber} berhasil diajukan dan menunggu persetujuan Ketua Majelis. Status terkunci hingga ada tindakan.`,
     });
-
-    setTimeout(() => {
-      navigate("/pengajuan");
-    }, 1500);
+    setTimeout(() => navigate("/pengajuan"), 1500);
   };
 
   return (
     <AppLayout>
       <div className={styles.container}>
         <div className={styles.header}>
-          <h1 className={styles.title}>Pengajuan Baru</h1>
-          <p className={styles.subtitle}>Buat pengajuan dana untuk kebutuhan majelis</p>
+          <div className={styles.titleRow}>
+            <div>
+              <h1 className={styles.title}>Pengajuan Baru</h1>
+              <p className={styles.subtitle}>Buat pengajuan dana untuk kebutuhan majelis</p>
+            </div>
+            <div className={styles.requestNumberDisplay}>
+              <span className={styles.requestNumberLabel}>Nomor Pengajuan</span>
+              <span className={styles.requestNumberValue}>{requestNumber}</span>
+            </div>
+          </div>
+
+          <div className={styles.lockNotice}>
+            <Info style={{ width: "16px", height: "16px", flexShrink: 0 }} />
+            <span>
+              <strong>Draft</strong> dapat diedit kapan saja. Setelah <strong>Submit</strong>, pengajuan terkunci dan tidak bisa diubah.
+              Jika perlu revisi, Ketua Majelis yang akan mengembalikannya ke status Draft.
+            </span>
+          </div>
         </div>
 
         <form className={styles.form} onSubmit={handleSubmit}>
@@ -144,12 +161,15 @@ export default function PengajuanBaru() {
                 <label className={styles.label}>
                   Majelis <span className={styles.required}>*</span>
                 </label>
-                <select className={styles.select} value={majelis} onChange={(e) => setMajelis(e.target.value)} required>
+                <select
+                  className={styles.select}
+                  value={majelis}
+                  onChange={(e) => setMajelis(e.target.value)}
+                  required
+                >
                   <option value="">Pilih Majelis</option>
-                  {majelisList.map((m) => (
-                    <option key={m} value={m}>
-                      {m}
-                    </option>
+                  {MAJELIS_LIST.map((m) => (
+                    <option key={m} value={m}>{m}</option>
                   ))}
                 </select>
               </div>
@@ -165,10 +185,8 @@ export default function PengajuanBaru() {
                   required
                 >
                   <option value="">Pilih Kategori</option>
-                  {categoryList.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
+                  {CATEGORY_LIST.map((c) => (
+                    <option key={c} value={c}>{c}</option>
                   ))}
                 </select>
               </div>
@@ -197,7 +215,7 @@ export default function PengajuanBaru() {
                   <th style={{ width: "120px" }}>Jumlah</th>
                   <th style={{ width: "180px" }}>Harga Satuan</th>
                   <th style={{ width: "180px" }}>Total</th>
-                  <th style={{ width: "80px" }}>Aksi</th>
+                  <th style={{ width: "60px" }}>Aksi</th>
                 </tr>
               </thead>
               <tbody>
@@ -270,6 +288,13 @@ export default function PengajuanBaru() {
             <Link to="/pengajuan" className={`${styles.button} ${styles.cancelButton}`}>
               Batal
             </Link>
+            <button
+              type="button"
+              className={`${styles.button} ${styles.draftButton}`}
+              onClick={handleSaveDraft}
+            >
+              Simpan Draft
+            </button>
             <button type="submit" className={`${styles.button} ${styles.submitButton}`}>
               Submit Pengajuan
             </button>
