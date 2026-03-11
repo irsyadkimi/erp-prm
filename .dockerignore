@@ -1,0 +1,32 @@
+# Dev / build artifacts
+node_modules
+build
+.react-router
+
+# Git & CI
+.git
+.gitignore
+.github
+
+# Editor
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Env files (inject via docker-compose environment: or Docker secrets)
+.env
+.env.*
+
+# Docker files themselves (not needed inside image)
+Dockerfile
+docker-compose.yml
+nginx/
