@@ -4,50 +4,54 @@ import { Package } from "lucide-react";
 import { AppLayout } from "~/components/app-layout";
 import { mockAssets } from "~/data/assets";
 import { mockBudgets } from "~/data/budgets";
+import { useAuth } from "~/hooks/use-auth";
+import { canSeeAllMajelis } from "~/data/auth";
 import styles from "./aset.module.css";
 
 export function meta({}: Route.MetaArgs) {
   return [
     { title: "Aset & Anggaran - Majelis-ERP" },
-    {
-      name: "description",
-      content: "Inventarisasi barang dan pemantauan anggaran",
-    },
+    { name: "description", content: "Inventarisasi barang dan pemantauan anggaran" },
   ];
 }
 
 export default function Aset() {
   const [activeTab, setActiveTab] = React.useState<"assets" | "budgets">("assets");
+  const { user } = useAuth();
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("id-ID", {
-      style: "currency",
-      currency: "IDR",
-      minimumFractionDigits: 0,
-    }).format(amount);
-  };
+  const formatCurrency = (amount: number) =>
+    new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits: 0 }).format(amount);
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString("id-ID", {
-      day: "numeric",
-      month: "long",
-      year: "numeric",
-    });
-  };
+  const formatDate = (dateString: string) =>
+    new Date(dateString).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
-  const totalAssets = mockAssets.length;
-  const totalAssetValue = mockAssets.reduce((sum, asset) => sum + asset.totalValue, 0);
+  const isAdmin = !user || canSeeAllMajelis(user.role);
 
-  const totalBudget = mockBudgets.reduce((sum, b) => sum + b.totalAllocated, 0);
-  const totalUsed = mockBudgets.reduce((sum, b) => sum + b.used, 0);
-  const totalRemaining = mockBudgets.reduce((sum, b) => sum + b.remaining, 0);
+  const visibleAssets = isAdmin
+    ? mockAssets
+    : mockAssets.filter((a) => a.majelis === user?.majelis);
+
+  const visibleBudgets = isAdmin
+    ? mockBudgets
+    : mockBudgets.filter((b) => b.majelis === user?.majelis);
+
+  const totalAssets = visibleAssets.length;
+  const totalAssetValue = visibleAssets.reduce((sum, asset) => sum + asset.totalValue, 0);
+
+  const totalBudget = visibleBudgets.reduce((sum, b) => sum + b.totalAllocated, 0);
+  const totalUsed = visibleBudgets.reduce((sum, b) => sum + b.used, 0);
+  const totalRemaining = visibleBudgets.reduce((sum, b) => sum + b.remaining, 0);
 
   return (
     <AppLayout>
       <div className={styles.container}>
         <div className={styles.header}>
           <h1 className={styles.title}>Manajemen Aset & Anggaran</h1>
-          <p className={styles.subtitle}>Inventarisasi barang dan pemantauan pagu anggaran organisasi</p>
+          <p className={styles.subtitle}>
+            {isAdmin
+              ? "Inventarisasi dan pemantauan seluruh pagu anggaran organisasi"
+              : `Inventarisasi dan anggaran ${user?.majelis ?? ""}`}
+          </p>
         </div>
 
         <div className={styles.tabs}>
@@ -83,7 +87,7 @@ export default function Aset() {
                 <h2 className={styles.sectionTitle}>Daftar Inventaris Aset</h2>
               </div>
 
-              {mockAssets.length > 0 ? (
+              {visibleAssets.length > 0 ? (
                 <div className={styles.tableContainer}>
                   <table className={styles.table}>
                     <thead>
@@ -91,7 +95,7 @@ export default function Aset() {
                         <th>ID</th>
                         <th>Nama Barang</th>
                         <th>Kategori</th>
-                        <th>Majelis</th>
+                        {isAdmin && <th>Majelis</th>}
                         <th>Jumlah</th>
                         <th>Nilai Satuan</th>
                         <th>Total Nilai</th>
@@ -100,12 +104,12 @@ export default function Aset() {
                       </tr>
                     </thead>
                     <tbody>
-                      {mockAssets.map((asset) => (
+                      {visibleAssets.map((asset) => (
                         <tr key={asset.id}>
                           <td>{asset.id}</td>
                           <td className={styles.assetName}>{asset.name}</td>
                           <td>{asset.category}</td>
-                          <td>{asset.majelis}</td>
+                          {isAdmin && <td>{asset.majelis}</td>}
                           <td>{asset.quantity}</td>
                           <td>{formatCurrency(asset.unitPrice)}</td>
                           <td>{formatCurrency(asset.totalValue)}</td>
@@ -164,7 +168,7 @@ export default function Aset() {
                 <h2 className={styles.sectionTitle}>Alokasi Anggaran per Majelis</h2>
               </div>
 
-              {mockBudgets.map((budget) => {
+              {visibleBudgets.map((budget) => {
                 const usagePercentage = (budget.used / budget.totalAllocated) * 100;
 
                 return (

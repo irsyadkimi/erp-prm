@@ -148,6 +148,7 @@ export default function Home() {
             <h2 className={styles.sectionTitle}>Penggunaan Anggaran per Majelis</h2>
           </div>
           <div className={styles.chartContainer}>
+            <div className={styles.chartInner}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="var(--color-neutral-6)" />
@@ -165,6 +166,7 @@ export default function Home() {
                 <Bar dataKey="Sisa" fill="var(--color-success-9)" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+            </div>
           </div>
         </div>
       </div>

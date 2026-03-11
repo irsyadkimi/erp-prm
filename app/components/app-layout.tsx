@@ -1,4 +1,4 @@
-import { Building2, Home, FileText, Package, User } from "lucide-react";
+import { Building2, Home, FileText, Package, User, LogOut } from "lucide-react";
 import {
   Sidebar,
   SidebarContent,
@@ -12,7 +12,8 @@ import {
   SidebarProvider,
   SidebarTrigger,
 } from "~/components/ui/sidebar/sidebar";
-import { Link, useLocation } from "react-router";
+import { Link, useLocation, useNavigate } from "react-router";
+import { useAuth } from "~/hooks/use-auth";
 import styles from "./app-layout.module.css";
 
 type AppLayoutProps = {
@@ -27,9 +28,16 @@ const menuItems = [
 
 export function AppLayout({ children }: AppLayoutProps) {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    navigate("/login");
+  };
 
   return (
-    <SidebarProvider>
+    <SidebarProvider defaultOpen={false}>
       <div className={styles.layout}>
         <Sidebar>
           <SidebarHeader>
@@ -61,11 +69,25 @@ export function AppLayout({ children }: AppLayoutProps) {
           <header className={styles.header}>
             <SidebarTrigger />
             <div className={styles.userSection}>
-              <div>
-                <div className={styles.userName}>Ahmad Fauzi</div>
-                <div className={styles.userRole}>PIC Majelis Pendidikan</div>
-              </div>
-              <User className={styles.menuIcon} />
+              {user ? (
+                <>
+                  <div>
+                    <div className={styles.userName}>{user.name}</div>
+                    <div className={styles.userRole}>{user.roleLabel}{user.majelis ? ` – ${user.majelis}` : ""}</div>
+                  </div>
+                  <button className={styles.logoutButton} onClick={handleLogout} title="Keluar">
+                    <LogOut className={styles.menuIcon} />
+                  </button>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <div className={styles.userName}>Tamu</div>
+                    <div className={styles.userRole}>Belum masuk</div>
+                  </div>
+                  <User className={styles.menuIcon} />
+                </>
+              )}
             </div>
           </header>
           {children}
